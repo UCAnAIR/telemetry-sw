@@ -1,5 +1,5 @@
 // ============================================================================
-//  UCA&Air · Asistente local (portátil del equipo)
+//  Gabriel · UCA&Air · Asistente local (portátil del equipo)
 //  Arranque:  npm install   (una vez, con internet)
 //             npm start
 //  Qué hace:
@@ -68,7 +68,7 @@ asistente.servidor.on('error', e => {
 
 asistente.servidor.listen(config.puerto, config.host, async () => {
   const urls = asistente.urlsInvitacion();
-  console.log(`\n  UCA&Air · Asistente local v${VERSION}\n  ────────────────────────────────────────`);
+  console.log(`\n  Gabriel · telemetría de vuelo · UCA&Air · v${VERSION}\n  ────────────────────────────────────────`);
   console.log(`  En este portátil:   http://localhost:${config.puerto}`);
   if (config.host === '127.0.0.1') console.log('  (ESCUCHAR_EN=127.0.0.1: los demás dispositivos NO pueden entrar)');
   else if (!urls.length) console.log('  No hay ninguna red local: conecta el portátil al WiFi del móvil y reinicia.');

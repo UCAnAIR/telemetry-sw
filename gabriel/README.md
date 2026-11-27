@@ -1,6 +1,8 @@
-# UCA&Air · Telemetría para pruebas de vuelo
+# Gabriel · Telemetría para pruebas de vuelo · UCA&Air
 
-Carpeta de la rama `feat/telemetria-pruebas-de-vuelo`: caja de telemetría del avión (ESP32-C3 + GPS u-blox M10 + radio DX-LR02 a 433 MHz),
+*Gabriel*, como el arcángel mensajero: lleva las noticias del cielo a la tierra (del avión al suelo).
+
+Carpeta `gabriel/` de la rama `feat/telemetria-pruebas-de-vuelo`: caja de telemetría del avión (ESP32-C3 + GPS u-blox M10 + radio DX-LR02 a 433 MHz),
 estación de tierra (LR02 + adaptador USB) y programa del portátil con la web.
 
 Historial de versiones: [`CHANGELOG.md`](CHANGELOG.md).

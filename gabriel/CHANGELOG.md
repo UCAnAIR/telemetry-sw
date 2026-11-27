@@ -1,4 +1,4 @@
-# Historial de versiones · Telemetría de pruebas de vuelo
+# Historial de versiones · Gabriel (telemetría de pruebas de vuelo)
 
 Formato: [versión semántica](https://semver.org/lang/es/). Cambia el primer número cuando cambia la forma de trabajar
 (otra arquitectura), el segundo cuando hay funciones nuevas y el tercero cuando solo se corrigen fallos.
@@ -7,6 +7,11 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 ---
 
 ## Web y programa del portátil (`web_telemetria/`)
+
+### 2.3.1 · 27/11/2026 · el proyecto se llama Gabriel
+- Nombre del proyecto: **Gabriel** (el arcángel mensajero). Aparece en la pestaña y la cabecera de la web y en la consola.
+- `Instalar.bat` crea el acceso directo «Gabriel»; la ventana de la consola se titula «Gabriel - UCA&Air Telemetria».
+- En el repositorio, la carpeta pasa de `telemetria_pruebas_vuelo/` a `gabriel/`.
 
 ### 2.3.0 · 27/11/2026 · primera prueba con hardware real
 - **Cambio de cuenta de Claude desde la web** (☰ → Cuenta de Claude, solo desde el portátil): enseña qué cuenta

@@ -1,14 +1,14 @@
 ==========================================================================================
- UCA&Air · TELEMETRÍA PARA PRUEBAS DE VUELO
+ GABRIEL · TELEMETRÍA PARA PRUEBAS DE VUELO · UCA&Air
  Guía de puesta en marcha paso a paso (caja del avión + estación de tierra + web)
 ==========================================================================================
  Daniel Morales Mendoza · Área de Electrónica, UCA&Air — Universidad de Cádiz
- Versión de la guía: 1.0 (27/11/2026) · firmware de la caja 2.0 (probado en placa el 27/11/2026)
+ Versión de la guía: 1.1 (27/11/2026) · firmware de la caja 2.0 (probado en placa el 27/11/2026)
 
  Qué hace el sistema
  -------------------
    Avión:  GPS ──► ESP32-C3 ──► LR02 )))  radio 434,4 MHz, 10 dBm (legal)
-   Tierra: LR02 ──► adaptador USB ──► portátil (programa «UCAAir Telemetria») ──► web
+   Tierra: LR02 ──► adaptador USB ──► portátil (programa «Gabriel») ──► web
            (en el portátil y en los móviles conectados a su misma WiFi o hotspot)
 
  Qué está PROBADO y qué NO
@@ -193,13 +193,13 @@
  5. PROGRAMA DEL PORTÁTIL Y WEB
 ==========================================================================================
  5.1 Instalación (la primera vez): doble clic en «Instalar.bat» (carpeta web_telemetria).
-     Instala Node.js y lo necesario, y crea el acceso directo «UCAAir Telemetria».
+     Instala Node.js y lo necesario, y crea el acceso directo «Gabriel» en el escritorio.
  5.2 Ajustes: en web_telemetria/asistente/ copia «.env.example» como «.env» y revisa:
         PUERTO_SERIE=COM6     el COM del ADAPTADOR de tierra (sin ceros: COM6, no COM06)
                               o «auto» si solo está enchufado el adaptador
         BAUDIOS=9600          (o la línea comentada con # para que pruebe 115200 y 9600)
      ¡No subas NUNCA el archivo .env a GitHub! Lleva tu cuenta, tu clave o tu PIN.
- 5.3 Arrancar: acceso directo «UCAAir Telemetria» (o Iniciar.bat).
+ 5.3 Arrancar: acceso directo «Gabriel» (o Iniciar.bat).
      En la consola tiene que salir «USB: conectado a COM6».
  5.4 En la web: ☰ → Sensores. Con la caja encendida:
         GPS: funciona · Radio LoRa (enlace): tramas recibidas y % perdido.
