@@ -1,0 +1,249 @@
+==========================================================================================
+ UCA&Air · TELEMETRÍA PARA PRUEBAS DE VUELO
+ Guía de puesta en marcha paso a paso (caja del avión + estación de tierra + web)
+==========================================================================================
+ Daniel Morales Mendoza · Área de Electrónica, UCA&Air — Universidad de Cádiz
+ Versión de la guía: 1.0 (27/11/2026) · firmware de la caja 2.0 (probado en placa el 27/11/2026)
+
+ Qué hace el sistema
+ -------------------
+   Avión:  GPS ──► ESP32-C3 ──► LR02 )))  radio 434,4 MHz, 10 dBm (legal)
+   Tierra: LR02 ──► adaptador USB ──► portátil (programa «UCAAir Telemetria») ──► web
+           (en el portátil y en los móviles conectados a su misma WiFi o hotspot)
+
+ Qué está PROBADO y qué NO
+ -------------------------
+   PROBADO (27/11/2026):
+     - Placa ESPC3-12 V1.0 (módulo Ai-Thinker ESP-C3-12F, chip USB CH340).
+     - GPS HGLRC M100-5883 (u-blox M10), SIN la brújula.
+     - Dos DX-LR02-433T22D (uno en el avión y otro en tierra con su adaptador USB).
+     - Programa del portátil recibiendo por radio y enseñándolo en la web.
+   SIN PROBAR EN PLACA (el programa los busca solo, pero nadie los ha conectado aún):
+     - Brújula del GPS, IMU BMI160, barómetro BMP280, INA219 (corriente), microSD.
+     - La estación de tierra con un segundo ESP (carpeta firmware/estacion_tierra).
+
+
+==========================================================================================
+ 0. MATERIAL
+==========================================================================================
+   [ ] 2 × placa ESPC3-12 V1.0 (ESP32-C3) — en realidad solo hace falta 1 (la del avión)
+   [ ] 1 × GPS HGLRC M100-5883
+   [ ] 2 × DX-LR02-433T22D con sus 2 antenas
+   [ ] 1 × adaptador USB-TTL del kit del LR02 (para la tierra)
+   [ ] Cables dupont o mejor soldados (con vibraciones, la protoboard se suelta)
+   [ ] Powerbank USB para alimentar la caja del avión
+   [ ] Un cable USB-C QUE PASE DATOS
+       ¡OJO! Muchos cables USB-C son SOLO DE CARGA: la placa o el adaptador se encienden
+       (se ve la luz) pero Windows no ve ningún puerto. Si pasa eso, CAMBIA DE CABLE.
+       Marca el cable de solo carga para que no vuelva a colarse.
+   [ ] Portátil con Windows y el IDE de Arduino 2
+
+
+==========================================================================================
+ 1. MONTAJE DE LA CAJA DEL AVIÓN
+==========================================================================================
+ Los nombres de los pines son los que vienen serigrafiados en la placa (IO1, IO4, IO5…).
+
+ 1.1 GPS (HGLRC M100-5883) → ESP32-C3
+     Fíate de lo que pone en la placa del GPS junto a cada cable, no de los colores.
+
+        GPS        ESP32-C3
+        ---        --------
+        5V    →    5V
+        GND   →    GND
+        TX    →    IO5      (el GPS habla, el ESP escucha)
+        RX    →    IO6      (el ESP habla, el GPS escucha)
+        SDA / SCL  sin conectar por ahora (son de la brújula: irían a IO7 / IO10)
+
+     ¡NUNCA a TX0 / RX0! Esos dos pines son del chip USB: si se conecta algo ahí,
+     no se puede subir el programa («The serial TX path seems to be down»).
+
+ 1.2 Radio LR02 → ESP32-C3
+
+        LR02       ESP32-C3
+        ----       --------
+        VCC   →    5V       (NO a 3V3: el regulador de la placa no da para la radio)
+        GND   →    GND
+        RXD   →    IO4
+        TXD   →    IO1
+        M0, M1, AUX   sin conectar
+
+     - ENROSCA LA ANTENA ANTES DE DAR CORRIENTE (emitir sin antena puede romper el módulo).
+     - Comprueba que IO1 e IO4 no compartan fila de la protoboard con nada más
+       (nos pasó: un cable medio suelto hacía que lo que salía por IO4 volviera por IO1).
+     - Recomendable: condensador de 100 µF o más entre VCC y GND del LR02, pegado a él
+       (patita «–» a GND). Aguanta los picos de consumo al emitir.
+
+ 1.3 Alimentación
+     Por el USB-C de la placa: powerbank en vuelo, o el portátil en pruebas.
+     No usar 3 o 4 pilas AA alcalinas: el regulador de la placa necesita unos 4,4 V o más.
+
+
+==========================================================================================
+ 2. CARGAR EL PROGRAMA EN EL ESP DEL AVIÓN
+==========================================================================================
+ 2.1 Solo la primera vez (en el IDE de Arduino 2):
+     a) Tools → Board → Boards Manager → busca «esp32» de Espressif Systems → Install.
+     b) Tools → Manage Libraries → busca «SparkFun u-blox GNSS v3» (de SparkFun) → Install
+        (si pregunta por dependencias: Install all).
+     c) Si al enchufar la placa no aparece ningún puerto COM: instala el driver del CH340
+        (web del fabricante, WCH) y prueba otro cable (ver el aviso del punto 0).
+
+ 2.2 Abrir el programa
+     File → Open → firmware/caja_avion/caja_avion.ino
+     (la carpeta se tiene que llamar igual que el .ino, y ucag.h tiene que estar al lado:
+      arriba salen dos pestañas, caja_avion.ino y ucag.h)
+
+ 2.3 Ajustes de la placa (en CADA ventana nueva del IDE hay que revisarlos):
+        Board ................ ESP32C3 Dev Module   (búscala escribiendo «ESP32C3 Dev», sin espacios)
+        USB CDC On Boot ...... Disabled
+        Flash Mode ........... DIO
+        Upload Speed ......... 921600 (si falla al escribir, bájalo a 115200)
+        Port ................. el COM de la placa (desenchufa y vuelve a enchufar para ver cuál es)
+
+     Si sale «This chip is ESP32-C3, not ESP32»: la placa elegida es la ESP32 normal. Cámbiala.
+
+ 2.4 Subir (flecha →)
+     Si se queda en «Connecting……»: mantén BOOT, pulsa y suelta REST, suelta BOOT.
+
+ 2.5 Comprobar: Tools → Serial Monitor, a 115200 baudios, y pulsa REST. Tiene que salir:
+
+        # LR02: configurando potencia, canal y velocidad legales…
+        #   LR02 < +++  > Entry AT
+        #   LR02 < AT+POWE10  > +POWE=10  OK
+        ...
+        # LR02 dice: potencia 10 dBm · frecuencia 434400000 Hz · nivel 5
+        # LR02: COMPROBADO LEGAL (≤10 dBm, 434,4 MHz, SF7/125 kHz) → radio ENCENDIDA
+        # GPS: responde (UBX) a 115200 baudios
+        # GPS: configurado
+        # UART1 compartida: GPS → IO5 y LR02 ← IO4, las dos a 9600 baudios (GPS a 5 Hz)
+        # GPS (librería UBX): 5 posiciones en el último segundo
+
+     Escribe INFO y pulsa Enter: dice cuántas tramas se han enviado («enviadas N»).
+     Dentro de casa el GPS da 0 satélites: es normal. Sácalo al aire 2–5 minutos.
+
+ 2.6 ¡CUIDADO con el IDE de Arduino 2!
+     Guarda solo el archivo que tiene abierto. Si alguien cambia el .ino desde fuera
+     (otro programa, Git…) mientras está abierto, al cerrar el IDE se machaca el cambio.
+     Cierra el IDE antes de actualizar los archivos.
+
+
+==========================================================================================
+ 3. LA RADIO: QUÉ CONFIGURA SOLA LA CAJA Y POR QUÉ ES LEGAL
+==========================================================================================
+ Banda ICM de 433 MHz en España (CNAF UN-30): 433,05–434,79 MHz, máximo 10 mW p.r.a.
+ y como mucho un 10 % del tiempo emitiendo.
+
+   - La caja configura su LR02 EN CADA ARRANQUE (10 dBm, canal 01 = 434,4 MHz, SF7/125 kHz)
+     y le pregunta qué tiene guardado. SOLO enciende la radio si el módulo lo confirma.
+   - El canal de fábrica (00 = 433,0 MHz) NO es legal: con 125 kHz de ancho se sale por debajo
+     de 433,05 MHz. El canal 01 (434,4 MHz) es el único que cabe entero.
+   - El LR02 viene de fábrica a 22 dBm (unos 158 mW): 16 veces más de lo permitido.
+   - El programa no compila si se cambian los valores a algo ilegal (static_assert).
+   - Cada trama dura unos 70 ms en el aire y sale una por segundo: un 7 % (< 10 %).
+   - Antena: el límite es lo que RADIA. Con una antena de más de 2,15 dBi hay que bajar
+     la potencia: P = 10 − (G_antena − 2,15) dBm → cambiar LR02_POTENCIA_DBM en el .ino.
+
+ Cosas del LR02 (firmware V2.2.0) que comprobamos a mano:
+   - Para entrar en modo AT hay que mandar «+++» CON fin de línea (CR+LF).
+     Sin fin de línea no lo entiende y lo EMITE por radio como si fuera un dato.
+   - Contesta «Power on» al arrancar y tarda 1–2 s: a veces hay que mandar «+++» 2 o 3 veces.
+
+
+==========================================================================================
+ 4. ESTACIÓN DE TIERRA (LR02 + adaptador USB, sin ESP)
+==========================================================================================
+ 4.1 Montaje
+
+        LR02       Adaptador USB-TTL
+        ----       -----------------
+        VCC   →    5V
+        GND   →    GND
+        TXD   →    RXD      ¡cruzados! el que habla de un lado va al que escucha del otro
+        RXD   →    TXD
+        M0, M1, AUX   sin conectar
+        Antena enroscada.
+
+ 4.2 Configurar el LR02 de tierra (UNA vez; se queda guardado)
+     El de tierra no tiene un ESP que lo configure: se hace a mano desde el portátil.
+     a) Enchufa el adaptador. En el IDE de Arduino: Tools → Port → el COM del adaptador.
+        (La placa elegida da igual: el monitor no la usa. NO le des a Subir.)
+     b) Serial Monitor a 9600 baudios, y al lado «Both NL & CR».
+     c) Manda +++ hasta que conteste «Entry AT».
+        Si no contesta nunca: TXD/RXD están al revés → intercámbialos.
+     d) Manda uno a uno (cada uno contesta OK):
+            AT+POWE10
+            AT+CHANNEL01
+            AT+LEVEL5
+            AT+MODE0
+            AT+RESET
+     e) Comprueba: +++ hasta «Entry AT», y luego AT+HELP. Tiene que poner:
+            Power:10dBm · Frequency:434400000hz · LEVEL:5 · Spreading Factor:7 · Bandwidth:0
+     f) Manda +++ para salir (contesta «Exit AT»). Si no sales, no recibe nada.
+     g) CIERRA el monitor serie (si no, el puerto queda ocupado para el programa del portátil).
+
+ 4.3 Por qué en el monitor de tierra «no sale casi nada»
+     La caja no manda texto por radio: manda tramas BINARIAS cortas (unos 20–40 bytes),
+     para caber en el 10 % legal. El monitor de Arduino no sabe enseñarlas. Quien las
+     traduce es el programa del portátil. El texto del avión (INFO, # GPS…) solo sale por
+     el USB del propio ESP del avión.
+
+
+==========================================================================================
+ 5. PROGRAMA DEL PORTÁTIL Y WEB
+==========================================================================================
+ 5.1 Instalación (la primera vez): doble clic en «Instalar.bat» (carpeta web_telemetria).
+     Instala Node.js y lo necesario, y crea el acceso directo «UCAAir Telemetria».
+ 5.2 Ajustes: en web_telemetria/asistente/ copia «.env.example» como «.env» y revisa:
+        PUERTO_SERIE=COM6     el COM del ADAPTADOR de tierra (sin ceros: COM6, no COM06)
+                              o «auto» si solo está enchufado el adaptador
+        BAUDIOS=9600          (o la línea comentada con # para que pruebe 115200 y 9600)
+     ¡No subas NUNCA el archivo .env a GitHub! Lleva tu cuenta, tu clave o tu PIN.
+ 5.3 Arrancar: acceso directo «UCAAir Telemetria» (o Iniciar.bat).
+     En la consola tiene que salir «USB: conectado a COM6».
+ 5.4 En la web: ☰ → Sensores. Con la caja encendida:
+        GPS: funciona · Radio LoRa (enlace): tramas recibidas y % perdido.
+ 5.5 Móviles: conéctalos al hotspot del portátil y escanea el QR de la consola.
+
+
+==========================================================================================
+ 6. PROBLEMAS QUE YA NOS HAN PASADO (y la solución)
+==========================================================================================
+   Síntoma                                         Causa / solución
+   ----------------------------------------------  ---------------------------------------------
+   Se enciende la luz pero Windows no ve el COM    Cable USB solo de carga → otro cable
+   «RadioLib.h: No such file»                       Estás compilando otro programa: abre
+                                                    firmware/caja_avion/caja_avion.ino
+   «SparkFun_u-blox_GNSS_v3.h: No such file»        Falta la librería (paso 2.1 b)
+   «This chip is ESP32-C3, not ESP32»               Placa mal elegida (paso 2.3)
+   «TX path seems to be down» al subir              Algo conectado a TX0/RX0 → quítalo
+   Se corta al escribir (0,0 %)                     Upload Speed 115200, cable corto, otro puerto
+   Salen símbolos raros en el monitor               El monitor no está a 115200 baudios
+   GPS: «no acepta» órdenes, ok/fallo a ratos       Contacto flojo en los cables del GPS
+   LR02 contesta «Powe…» y se reinicia              Contacto flojo, o VCC en 3V3 → ponlo en 5V
+   Consola: «probado a 115200 baudios» y nada       BAUDIOS=115200 en el .env → BAUDIOS=9600
+   Consola: «COM06: File not found»                 Es COM6, sin el cero
+   Web en «esperando datos» pero «conectado»        Está leyendo el COM del ESP (por cable), no el
+                                                    del adaptador → PUERTO_SERIE=COM del adaptador
+   Muchas tramas perdidas en casa                   Antenas demasiado cerca: el receptor se satura
+                                                    (a 0,3 m le llega ~0 dBm). Sepáralas ≥ 3 m.
+   Se le quitó la corriente al GPS y ya no se lee   El GPS vuelve a 115200: pulsa REST en el ESP
+
+
+==========================================================================================
+ 7. CÓMO FUNCIONA POR DENTRO (para quien lo vaya a tocar)
+==========================================================================================
+   - El ESP32-C3 tiene dos puertos serie (UART). En esta placa la UART0 es del chip USB.
+     La UART1 se COMPARTE: su entrada (IO5) escucha al GPS y su salida (IO4) habla al LR02,
+     las dos a 9600 baudios. Por eso el GPS va a 5 Hz (a 9600 no caben 10 posiciones/s).
+   - Al arrancar, la UART1 se usa primero con el LR02 (IO1/IO4) para configurarlo y
+     comprobarlo, luego con el GPS (IO5/IO6, a 115200) para configurarlo y pasarlo a 9600,
+     y al final se queda compartida. Después ya no se mandan órdenes al GPS: saldrían por
+     la radio.
+   - Se probó a mandar al LR02 con una UART «por software» en IO4 y NO funciona: el LR02
+     no entiende lo que llega. Por eso se comparte la UART1.
+   - Formato de las tramas: firmware/caja_avion/ucag.h (cabecera A7 3C, longitud, carga,
+     CRC-16). Pruebas en el ordenador: g++ -std=c++17 firmware/pruebas/prueba_ucag.cpp
+   - Órdenes por el USB del avión (monitor a 115200): INFO · DUMP · BORRAR · LOG ON|OFF ·
+     RADIO ON|OFF · CAL · ALT0 · GPSRAW. «RADIO ON» no funciona si el LR02 no está
+     comprobado como legal.
