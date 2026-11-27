@@ -8,6 +8,11 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.3.2 · 27/11/2026 · icono de Gabriel
+- Icono propio: trompeta entre dos alas, emitiendo ondas (`web/assets/gabriel.svg`, `.ico` y `.png`).
+- Es el icono de la pestaña del navegador y del acceso directo «Gabriel» (`Instalar.bat`).
+- Nuevo `Crear acceso directo Gabriel.bat`, para rehacer el acceso directo con el icono sin reinstalar.
+
 ### 2.3.1 · 27/11/2026 · el proyecto se llama Gabriel
 - Nombre del proyecto: **Gabriel** (el arcángel mensajero). Aparece en la pestaña y la cabecera de la web y en la consola.
 - `Instalar.bat` crea el acceso directo «Gabriel»; la ventana de la consola se titula «Gabriel - UCA&Air Telemetria».

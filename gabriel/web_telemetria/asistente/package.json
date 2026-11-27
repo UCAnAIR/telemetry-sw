@@ -1,6 +1,6 @@
 {
   "name": "ucaair-asistente",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "Asistente local de UCA&Air: sirve la web de telemetría a toda la red, reenvía la estación por USB y habla con Claude (con el plan de Claude de la cuenta conectada o con una clave de API).",
   "type": "module",
   "private": true,

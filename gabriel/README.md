@@ -1,3 +1,5 @@
+<img src="web_telemetria/web/assets/gabriel_256.png" width="96" align="right" alt="Icono de Gabriel">
+
 # Gabriel · Telemetría para pruebas de vuelo · UCA&Air
 
 *Gabriel*, como el arcángel mensajero: lleva las noticias del cielo a la tierra (del avión al suelo).

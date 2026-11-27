@@ -32,7 +32,7 @@ if errorlevel 1 (
 if not exist .env copy .env.example .env >nul
 cd ..
 echo  [3/3] Creando el acceso directo en el escritorio...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Gabriel.lnk'); $s.TargetPath='%~dp0Iniciar.bat'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%SystemRoot%\System32\SHELL32.dll,13'; $s.Save()"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Gabriel.lnk'); $s.TargetPath='%~dp0Iniciar.bat'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0web\assets\gabriel.ico'; $s.Save()"
 echo.
 echo  Listo. La IA usara tu plan de Claude ^(Pro^): ahora se abre "Conectar cuenta Claude.bat"
 echo  para iniciar sesion con esa cuenta. No hace falta clave de API ni pagar nada aparte.
