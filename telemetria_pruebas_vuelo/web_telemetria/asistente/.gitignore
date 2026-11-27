@@ -1,0 +1,8 @@
+# Nunca subir la clave
+.env
+# Datos del campo (vuelos, sesiones, cola de IA, consumo)
+vuelos/
+sesiones/
+datos/
+node_modules/
+ajustes.env

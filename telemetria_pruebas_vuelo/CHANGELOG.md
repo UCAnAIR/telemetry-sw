@@ -1,0 +1,70 @@
+# Historial de versiones · Telemetría de pruebas de vuelo
+
+Formato: [versión semántica](https://semver.org/lang/es/). Cambia el primer número cuando cambia la forma de trabajar
+(otra arquitectura), el segundo cuando hay funciones nuevas y el tercero cuando solo se corrigen fallos.
+Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desde la primera prueba con hardware.
+
+---
+
+## Web y programa del portátil (`web_telemetria/`)
+
+### 2.3.0 · 27/11/2026 · primera prueba con hardware real
+- **Cambio de cuenta de Claude desde la web** (☰ → Cuenta de Claude, solo desde el portátil): enseña qué cuenta
+  está conectada y permite **cerrar sesión** o **entrar con otra cuenta** (por ejemplo, la de un compañero si se
+  acaba el plan). Al cambiar de cuenta se borra el aviso de «plan agotado» de la anterior.
+- Recibe por radio la caja nueva (ESP32-C3 + GPS M10 + DX-LR02) a través del adaptador USB, sin estación con ESP.
+- La plantilla `.env.example` ya no fija `BAUDIOS=115200`, que impedía encontrar el LR02 (va a 9600).
+- `ajustes.env` en `.gitignore`.
+- Prueba nueva en el navegador: `tests/t8.js` (cambio de cuenta).
+
+### 2.2.0 · un solo producto para cualquier combinación de sensores
+- ☰ → **Sensores conectados**: qué lleva la caja y cómo va cada sensor. Se vuela con lo que haya y se calcula lo que
+  se pueda (cada cálculo tiene alternativas: v_z con barómetro + GPS → solo barómetro → solo GPS, etc.).
+- **Fijar referencias en tierra**: altura del suelo, casa, hora 0, rumbo de pista, cabeceo y alabeo en reposo,
+  cuerda, sesgo del giróscopo, cero de corriente y QFE. Automático o a mano, elemento a elemento, con «Deshacer».
+- Aviso de **dispersión** (triángulo rojo o ámbar) cuando las muestras oscilan mucho, y **mini-gráfica** con todas
+  las muestras (leyenda: un clic deja solo una; más clics van sumando).
+- **Eventos automático / manual** (interruptor en ☰): en manual, el ayudante solo marca el comienzo de cada
+  maniobra; acaba al marcar la siguiente. Botón «Vuelo normal».
+- En vivo: mapa (2/3) y eventos (1/3) en la misma fila, con las fases debajo.
+- Protocolo 2 de la caja (tramas binarias con máscara de campos y CRC-16, y trama de estado de sensores cada 5 s);
+  el portátil detecta solo el formato y los baudios (115 200 o 9600).
+
+### 2.1.0 · diseño, aviones y revisión con IA
+- Diseño con los colores de la marca, modo noche con los complementarios, icono de avión en la trayectoria,
+  menús contextuales al pasar el ratón y **horizonte artificial** nuevo.
+- **Fichas de avión** (con duplicar), biblioteca de **motores y baterías**, «Importar medidas desde STL», contexto
+  del vuelo y adjuntos (fotos, CATIA → STL).
+- **Revisión de valores con IA** (puntos rojos y ámbar con la explicación al pasar el ratón), **solo dos veces por
+  vuelo**: al aterrizar y al cargar la SD.
+- Menú ☰: «Forzar análisis con IA», resúmenes, interruptores de la revisión, guardar archivos, fórmulas y sensores.
+- Barra de uso de la IA (tokens). Chat con la IA sobre los vuelos.
+- GPS nuevo: HGLRC M100-5883 (u-blox M10, 10 Hz, UBX, brújula QMC5883).
+
+### 2.0.0 · el portátil hace de servidor
+- **Asistente en el portátil** (Node.js): sirve la web a los móviles del equipo por el hotspot, guarda los vuelos y
+  hace de puente con la estación de tierra por USB.
+- **IA solo con internet** y con el **plan Pro** de la cuenta de Claude conectada (sin facturar aparte). Trabajos en
+  cola si no hay red o se agota el plan.
+- Guardado en **Google Drive** (una carpeta por vuelo: `AAAA-MM-DD_HHMM_vueloNN`).
+- Mapa de satélite temporal (no se guarda en disco), centrado en el portátil.
+- Datos en vivo y de la SD guardados juntos como un solo vuelo («Esperando la SD»).
+- `Instalar.bat`, `Iniciar.bat` y `Conectar cuenta Claude.bat`.
+
+### 1.x · web suelta
+- Primera web de telemetría en un único archivo HTML, con simulador de vuelo y cálculos aerodinámicos
+  (α, C_L, L/D, viento por círculo completo).
+
+---
+
+## Firmware de la caja del avión (`firmware/caja_avion/`)
+
+### 2.0 · 27/11/2026 · probado en placa
+- Placa ESPC3-12 V1.0 (ESP32-C3 con chip USB CH340), GPS HGLRC M100-5883 y DX-LR02-433T22D.
+- Configura el LR02 en modo legal en **cada arranque** (10 dBm, canal 01 = 434,4 MHz, SF7/125 kHz), le pregunta qué
+  tiene guardado y **solo emite si lo confirma**. No compila si se ponen valores ilegales.
+- **UART1 compartida**: entrada = GPS (IO5), salida = LR02 (IO4), a 9600 baudios (GPS a 5 Hz). La UART por
+  software se probó y el LR02 no la entiende.
+- Arreglos de esta primera prueba: vigilancia de sensores (marcaba fallo justo al recibir un dato bueno), espacio
+  de recepción del GPS (4096 B), `+++` con fin de línea, órdenes por USB que no se leían bien, plan B del GPS (lee
+  NMEA o UBX sin la librería) y diagnóstico automático (`GPSRAW`).

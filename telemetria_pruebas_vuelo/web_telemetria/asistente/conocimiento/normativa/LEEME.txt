@@ -1,0 +1,3 @@
+Suelta en esta carpeta los reglamentos de competicion o la normativa (PDF, .md o .txt).
+El asistente los indexa al arrancar y la IA los consulta con la herramienta buscar_conocimiento.
+Si un PDF no se puede leer (escaneado o con fuentes raras), copia su texto a un .txt con el mismo nombre.
