@@ -76,7 +76,34 @@ export function notaSensores(sens) {
   const cap = capacidades(hay), imposibles = Object.entries(cap).filter(([, c]) => !c.posible).map(([k, c]) => `${CALCULOS[k].t} (${c.texto})`);
   const peores = Object.entries(cap).filter(([, c]) => c.posible && c.calidad !== 'alta').map(([k, c]) => `${CALCULOS[k].t}: ${c.como}`);
   const fallos = (sens.fallos || []).map(f => `${CAP_SENS[f.k] ? CAP_SENS[f.k].t : f.k} falló en vuelo a los ${f.t_s ?? '?'} s`);
-  return `Sensores en este vuelo: ${hay.map(k => CAP_SENS[k] ? CAP_SENS[k].t : k).join(', ') || 'ninguno'}.${no.length ? ` NO había: ${no.join(', ')}: no inventes datos de esos sensores.` : ''}${imposibles.length ? ` No se pudo calcular: ${imposibles.join('; ')} — dilo en vez de suponerlo.` : ''}${peores.length ? ` Calculado con menos precisión: ${peores.join('; ')}.` : ''}${fallos.length ? ` Fallos: ${fallos.join('; ')}.` : ''}`;
+  return `Sensores en este vuelo: ${hay.map(k => CAP_SENS[k] ? CAP_SENS[k].t : k).join(', ') || 'ninguno'}.${no.length ? ` NO INSTALADOS en este vuelo (la caja no los lleva montados): ${no.join(', ')}. Es lo previsto, no un fallo: no lo marques como aviso ni error, no recomiendes revisar su cableado ni esperes sus datos (tampoco el archivo de la SD si no está), y no inventes datos de esos sensores.` : ''}${imposibles.length ? ` No se pudo calcular: ${imposibles.join('; ')} — dilo en vez de suponerlo.` : ''}${peores.length ? ` Calculado con menos precisión: ${peores.join('; ')}.` : ''}${fallos.length ? ` Fallos: ${fallos.join('; ')}.` : ''}`;
+}
+
+/** Palabras con las que se nombra cada sensor en los textos de la IA. */
+const NOMBRES_SENS = { imu: /\b(imu|bmi160|aceler[oó]metro|giroscopio)\b/i, baro: /\b(bar[oó]metro|bmp280|baro)\b/i, gps: /\bgps\b/i, mag: /\b(br[uú]jula|qmc5883|magnet[oó]metro)\b/i, ina: /\b(ina219|sensor de corriente)\b/i, rc: /\b(receptor|mandos)\b/i, sd: /\b(micro ?sd|tarjeta|sd)\b/i };
+/** Magnitudes que solo existen con un sensor concreto: sin él no hay nada que revisar. */
+const CLAVE_SENSOR = { alfa_medio_deg: 'imu', alfa_max_deg: 'imu', n_max_g: 'imu', pico_aterrizaje_g: 'imu', vibracion_hz: 'imu', alfa_critico_deg: 'imu', alfa_optimo_deg: 'imu', alfa_optimo_polar_deg: 'imu', CLalfa_por_grado: 'imu', bateria_min_v: 'ina', corriente_max_a: 'ina', mah_consumidos: 'ina' };
+/**
+ * Quita de la revisión de la IA lo que solo dice que faltan sensores que no estaban instalados
+ * (eso ya se sabe y no es un fallo). Lo que falló EN VUELO (sens.fallos) sí se queda.
+ * @param {{clave:string,nivel:string,motivo:string,sugerencia:string}[]} items @param {{presentes?:string[], fallos?:{k:string}[]}} sens
+ * @returns {{items:object[], quitados:number}}
+ */
+export function filtrarRevisionSensores(items, sens) {
+  if (!Array.isArray(items) || !sens || !Array.isArray(sens.presentes)) return { items: items || [], quitados: 0 };
+  const hay = new Set(sens.presentes), fallaron = new Set((sens.fallos || []).map(f => f.k));
+  const ausentes = Object.keys(NOMBRES_SENS).filter(k => !hay.has(k) && !fallaron.has(k));
+  if (!ausentes.length) return { items, quitados: 0 };
+  const FALTA = /(no (lo |los |la |las )?(detect|hab[ií]a|hay|lleg|est[aá]|aparec|exist)|falt|ausen|sin (datos|archivo)|no se detect|esperando la sd)/i;
+  const out = items.filter(x => {
+    if (CLAVE_SENSOR[x.clave] && ausentes.includes(CLAVE_SENSOR[x.clave])) return false;
+    const txt = `${x.motivo} ${x.sugerencia || ''}`;
+    const nombra = ausentes.filter(k => NOMBRES_SENS[k].test(txt));
+    if (!nombra.length || !FALTA.test(x.motivo)) return true;
+    // solo se quita si no habla de otro problema con un sensor que sí estaba
+    return [...hay].some(k => NOMBRES_SENS[k] && NOMBRES_SENS[k].test(x.motivo)) && x.clave !== 'general';
+  });
+  return { items: out, quitados: items.length - out.length };
 }
 
 /**
@@ -528,27 +555,31 @@ export function analizarVuelo(P, o = {}) {
   // Planeos: los marcados (hasta la marca siguiente, máx. 30 s) o, si no hay marcas, tramos con v_z < −0,3 m/s
   // durante ≥ 6 s (y motor parado si se sabe). L/D = V aire horizontal / |v_z| (ángulo de planeo).
   const planeos = [];
-  const medirPlaneo = (S, como) => {
+  const medirPlaneo = (S, como, fiable = true) => {
     const v = S.filter(p => sgFin(p.va) && sgFin(p.w));
     if (v.length < 3) return;
     const va = sgMedia(v.map(p => p.va)), w = sgMedia(v.map(p => p.w));
     if (!(w < -0.1)) return;
-    planeos.push({ t_ini_s: sgR((v[0].t_ms - t0) / 1000, 1), t_fin_s: sgR((v[v.length - 1].t_ms - t0) / 1000, 1), v_aire_ms: sgR(va, 2), vz_ms: sgR(w, 2), ld: sgR(va / -w, 1), gamma_deg: sgR(Math.atan2(w, va) * SG_R2D, 1), puntos: v.length, como });
+    planeos.push({ t_ini_s: sgR((v[0].t_ms - t0) / 1000, 1), t_fin_s: sgR((v[v.length - 1].t_ms - t0) / 1000, 1), v_aire_ms: sgR(va, 2), vz_ms: sgR(w, 2), ld: sgR(va / -w, 1), gamma_deg: sgR(Math.atan2(w, va) * SG_R2D, 1), puntos: v.length, como, ...(fiable ? {} : { fiable: false }) });
   };
   const MP = M.filter(m => /planeo/i.test(m.etiqueta));
   // tramo marcado [inicio, inicio de la siguiente); se deja 1 s al principio para que el avión se estabilice
   if (MP.length) for (const m of TR.filter(x => /planeo/i.test(x.etiqueta))) medirPlaneo(tramo(m.ini_ms + 1000, m.fin_ms - 1), `marcado (hasta ${m.fin_como})`);
   else {
     let ini = -1;
+    // Sin corriente ni acelerador no se sabe si el motor iba parado: lo detectado es un DESCENSO, no un planeo (su «L/D» no vale).
+    const motorSabido = A.some(x => sgFin(x.ibat)) || A.some(x => sgFin(x.thr));
     for (let i = 0; i <= A.length; i++) {
       const motorParado = p => (sgFin(p.ibat) ? p.ibat < 1.0 : sgFin(p.thr) ? p.thr < 5 : true);
       const p = A[i], baja = p && p.w < -0.3 && motorParado(p) && (p.h > 3 || !sgFin(p.h));
       if (baja && ini < 0) ini = i;
-      if (!baja && ini >= 0) { const S = A.slice(ini, i); if (S.length && tt(S[S.length - 1]) - tt(S[0]) >= 6) medirPlaneo(S.slice(1), A.some(x => sgFin(x.ibat)) ? 'automático (corriente < 1 A y bajando)' : A.some(x => sgFin(x.thr)) ? 'automático (acelerador < 5 % y bajando)' : 'automático (v_z < −0,3 m/s ≥ 6 s)'); ini = -1; }
+      if (!baja && ini >= 0) { const S = A.slice(ini, i); if (S.length && tt(S[S.length - 1]) - tt(S[0]) >= 6) medirPlaneo(S.slice(1), A.some(x => sgFin(x.ibat)) ? 'automático (corriente < 1 A y bajando)' : A.some(x => sgFin(x.thr)) ? 'automático (acelerador < 5 % y bajando)' : 'descenso (v_z < −0,3 m/s ≥ 6 s; motor desconocido: puede no ser un planeo)', motorSabido); ini = -1; }
     }
   }
   out.planeos = planeos.slice(0, 12);
-  if (planeos.length) { const b = planeos.reduce((x, y) => (y.ld > x.ld ? y : x)); out.ld_max = b.ld; out.v_ld_max_ms = b.v_aire_ms; out.vz_planeo_min_ms = sgR(Math.max(...planeos.map(p => p.vz_ms)), 2); }
+  const buenos = planeos.filter(p => p.fiable !== false);
+  if (buenos.length) { const b = buenos.reduce((x, y) => (y.ld > x.ld ? y : x)); out.ld_max = b.ld; out.v_ld_max_ms = b.v_aire_ms; out.vz_planeo_min_ms = sgR(Math.max(...buenos.map(p => p.vz_ms)), 2); }
+  else if (planeos.length) out.ld_nota = 'Sin datos del motor (acelerador o corriente) ni marcas de «Planeo»: los descensos detectados no sirven como L/D. Marca los planeos con el motor cortado.';
   // Pérdida: V aire mínima en cada tramo «Pérdida» (desde 3 s antes hasta 6 s después o la siguiente marca); si no hay marcas, la mínima del vuelo
   // con más de 5 m de altura (es una cota: el avión no tiene por qué haber entrado en pérdida).
   const MS = M.filter(m => /p[ée]rdida/i.test(m.etiqueta));

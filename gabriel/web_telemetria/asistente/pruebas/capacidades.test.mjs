@@ -11,7 +11,7 @@ import { GestorSerie } from '../lib/serie.mjs';
 import { crearConfig } from '../lib/config.mjs';
 import { parsearTLM, DetectorVuelo } from '../lib/vivo.mjs';
 import { simulate, simularCaja, lineaTLM } from '../lib/simulador.mjs';
-import { comoCalcular, capacidades, notaSensores, EstadoSensores, presentesEn, dispersion, dispersionAngular, nivelDispersion, rumboDespegueCalidad, notaReferencias, UMBRALES_REF, validarRef, refsVacias, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, calcularReferencias, ReferenciasAuto, analizarVuelo, resumenRefs, tramosMarcados, maniobraAbierta, notaEventos } from '../lib/capacidades.mjs';
+import { comoCalcular, capacidades, notaSensores, EstadoSensores, presentesEn, dispersion, dispersionAngular, nivelDispersion, rumboDespegueCalidad, notaReferencias, UMBRALES_REF, validarRef, refsVacias, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, calcularReferencias, ReferenciasAuto, analizarVuelo, resumenRefs, tramosMarcados, maniobraAbierta, notaEventos, filtrarRevisionSensores } from '../lib/capacidades.mjs';
 
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const hex = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
@@ -86,7 +86,7 @@ test('capacidades: cada cálculo con lo que hay (todos, solo GPS, GPS + brújula
   assert.match(comoCalcular('despegue', imuBaro).como, /barómetro/);
   const nada = capacidades([]); assert.ok(Object.values(nada).every(c => !c.posible));
   const n = notaSensores({ presentes: gps, fallos: [{ k: 'gps', t_s: 42 }] });
-  assert.match(n, /NO había: IMU \(BMI160\), Barómetro/); assert.match(n, /no inventes/); assert.match(n, /Ángulo de ataque \(necesita: IMU\)/); assert.match(n, /falló en vuelo a los 42 s/);
+  assert.match(n, /NO INSTALADOS en este vuelo[^:]*: IMU \(BMI160\), Barómetro/); assert.match(n, /no lo marques como aviso ni error/); assert.match(n, /no inventes/); assert.match(n, /Ángulo de ataque \(necesita: IMU\)/); assert.match(n, /falló en vuelo a los 42 s/);
 });
 
 test('estado de los sensores: con el estado de la caja, deducido de los datos (cajas antiguas) y fallo en vuelo', () => {
@@ -248,7 +248,7 @@ test('API: referencias (solo portátil o PIN, validación, por fila, difundidas)
     const [pe] = await (await s.pedir('/api/pendientes')).json();
     assert.deepEqual(pe.sensores.presentes.sort(), ['gps', 'mag', 'pilas', 'radio']); assert.equal(pe.sensores.deCaja, true);
     assert.deepEqual(pe.sensores.fallos.map(f => f.k), ['mag'], 'la brújula falló en vuelo');
-    assert.equal(pe.capacidades.aoa.posible, false); assert.match(pe.sensores.nota, /NO había: IMU/);
+    assert.equal(pe.capacidades.aoa.posible, false); assert.match(pe.sensores.nota, /NO INSTALADOS en este vuelo[^:]*: IMU/);
     assert.ok(pe.analisisVivo && pe.analisisVivo.enlace.hz > 1.5);
     assert.equal(pe.marcas.length, 1); assert.equal(pe.referencias.items.alt0.origen, 'auto');
     assert.ok(pe.referencias.items.rumbo_pista && Math.abs(pe.referencias.items.rumbo_pista.valor - 75) < 15, 'rumbo de pista del despegue');
@@ -269,6 +269,34 @@ test('planeo automático por la corriente del INA219 (motor parado) y v_z fusion
   const a = analizarVuelo(P, {});
   assert.equal(a.fuente_vz, 'barómetro + GPS fusionados');
   assert.equal(a.planeos.length, 1); assert.match(a.planeos[0].como, /corriente/); assert.equal(a.planeos[0].ld, 10);
+});
+
+test('solo GPS (sin acelerador ni corriente): los descensos no cuentan como planeo ni dan L/D máx.', () => {
+  const P = []; let t = 0;
+  const pq = o => P.push({ seq: ++t, t_ms: t * 1000, fix: 3, sats: 12, lat: 36.5, lon: -6.2 + t * 1e-5, crs: 90, gs: 12, ...o });
+  for (let k = 0; k < 10; k++) pq({ alt: 0, gs: 0, vz_gps: 0 });
+  for (let k = 0; k < 20; k++) pq({ alt: 2 + 3 * k, vz_gps: 3 });
+  for (let k = 0; k < 15; k++) pq({ alt: 60 - 1.2 * k, vz_gps: -1.2 });
+  const a = analizarVuelo(P, {});
+  assert.ok(a.planeos.length >= 1); assert.ok(a.planeos.every(p => p.fiable === false)); assert.match(a.planeos[0].como, /motor desconocido/);
+  assert.equal(a.ld_max, undefined); assert.match(a.ld_nota, /no sirven como L\/D/);
+});
+
+test('revisión de la IA: se quitan los avisos que solo dicen que faltan sensores no instalados (el del primer vuelo real)', () => {
+  const sens = { presentes: ['gps', 'radio', 'pilas'], fallos: [] };
+  const items = [
+    { clave: 'general', nivel: 'error', motivo: 'La caja no detectó al arrancar la IMU, el barómetro, la brújula, el INA219 ni la microSD, y no llegan mandos. Aun así, el vuelo figura como «esperando la SD», que probablemente no existirá.', sugerencia: 'Revisar alimentación, bus I2C, microSD y cable del receptor.' },
+    { clave: 'paquetes_perdidos_pct', nivel: 'aviso', motivo: 'El 8,6 % no parece pérdida aleatoria: huecos cada 10 s.', sugerencia: 'Buscar una tarea cada 10 s.' },
+    { clave: 'altura_max_m', nivel: 'aviso', motivo: 'La altura GPS en tierra deriva: los 61,6 m pueden tener un error de varios metros.', sugerencia: 'Recuperar el BMP280.' },
+    { clave: 'bateria_min_v', nivel: 'aviso', motivo: 'No hay datos de batería.', sugerencia: '' },
+  ];
+  const r = filtrarRevisionSensores(items, sens);
+  assert.equal(r.quitados, 2); assert.deepEqual(r.items.map(x => x.clave), ['paquetes_perdidos_pct', 'altura_max_m']);
+  // si el sensor FALLÓ en vuelo (estaba instalado), el aviso se queda
+  const r2 = filtrarRevisionSensores([{ clave: 'general', nivel: 'error', motivo: 'La brújula no da datos desde t = 90 s.', sugerencia: '' }], { presentes: ['gps'], fallos: [{ k: 'mag' }] });
+  assert.equal(r2.items.length, 1);
+  // sin información de sensores no se quita nada
+  assert.equal(filtrarRevisionSensores(items, null).items.length, 4);
 });
 
 test('eventos: modo automático / manual (portátil o PIN, guardado y difundido), editar y borrar eventos manuales, y el análisis usa los manuales', async () => {

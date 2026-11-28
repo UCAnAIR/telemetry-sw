@@ -564,12 +564,14 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
  </section>
  <section class="lat-sec"><h3>Guardar archivos</h3>
   <div class="lat-lista">
+   <button class="btn sm acc" id="m-todo">Descargar todo junto (ZIP)</button>
    <button class="btn sm" id="m-guardar">Guardar este vuelo</button>
    <button class="btn sm" id="m-zip">Descargar la carpeta del vuelo (ZIP)</button>
    <button class="btn sm ghost" id="m-csv">Resultados (CSV)</button>
    <button class="btn sm ghost" id="m-json">Todos los vuelos (JSON)</button>
    <button class="btn sm ghost" id="m-pr">Informe para imprimir</button>
   </div>
+  <p class="note" id="m-todo-n" style="margin:8px 0 0">«Descargar todo junto» mete en un solo ZIP la sesión en vivo, los resultados, todas las gráficas (datos en CSV e imagen), todos los vuelos (JSON) y, si el vuelo está guardado en el portátil, su carpeta.</p>
   <p class="note" id="m-donde" style="margin:8px 0 0"></p>
  </section>
  <section class="lat-sec"><h3>Fórmulas y sensores</h3>
@@ -2274,12 +2276,12 @@ ponerModoEventos(EV_MODO,false);
 /* ---------- análisis con lo recibido por radio, con los sensores que haya (también sin SD) ---------- */
 function htmlAnalisis(a,r){if(!a)return'';const f=(v,d,u='')=>v==null||!isFinite(v)?'—':fmt(v,d)+(u?' '+u:'');
  const filas=[['Despegue (desde el inicio)',f(a.t_despegue_s,1,'s')],['Carrera (GPS)',`${f(a.dist_despegue_gps_m,1,'m')} en ${f(a.t_carrera_s,1,'s')}`],['V de despegue (suelo / aire)',`${f(a.v_despegue_suelo_ms,1)} / ${f(a.v_despegue_aire_ms,1)} m/s`],['Rumbo del despegue',f(a.rumbo_despegue_deg,0,'°')],['Duración del vuelo',f(a.duracion_vuelo_s,0,'s')],['Altura máxima',f(a.altura_max_m,1,'m')],['v_z máx. / mín. ('+esc(a.fuente_vz||'')+')',`${f(a.vz_max_ms,1)} / ${f(a.vz_min_ms,1)} m/s`],
-  ['Mejor planeo (L/D)',a.ld_max!=null?`${f(a.ld_max,1)} a ${f(a.v_ld_max_ms,1)} m/s`:'—'],['V de pérdida',a.v_perdida_ms!=null?`${f(a.v_perdida_ms,1,'m/s')} <small>(${esc(a.v_perdida_como||'')})</small>`:'—'],['C_Lmax',a.cl_max!=null?`${f(a.cl_max,2)} <small>${esc(a.cl_max_formula||'')}</small>`:'—'],
+  ['Mejor planeo (L/D)',a.ld_max!=null?`${f(a.ld_max,1)} a ${f(a.v_ld_max_ms,1)} m/s`:a.ld_nota?`— <small>(${esc(a.ld_nota)})</small>`:'—'],['V de pérdida',a.v_perdida_ms!=null?`${f(a.v_perdida_ms,1,'m/s')} <small>(${esc(a.v_perdida_como||'')})</small>`:'—'],['C_Lmax',a.cl_max!=null?`${f(a.cl_max,2)} <small>${esc(a.cl_max_formula||'')}</small>`:'—'],
   ['Enlace',a.enlace?`${f(a.enlace.perdidos_pct,1,'%')} perdidos · ${f(a.enlace.hz,2,'Hz')} · hueco máx. ${f(a.enlace.hueco_max_s,1,'s')}`:'—'],['Viento usado',a.viento_usado?`${f(a.viento_usado.v,1,'m/s')} desde ${f(a.viento_usado.desde_deg,0,'°')}`:'sin medir']];
  const cs=a.calculos?Object.entries(a.calculos).map(([k,c])=>`<li><b>${esc(CAP.CALCULOS[k].t)}</b>: ${c.posible?esc(c.como)+(c.calidad!=='alta'?' <span class="capq">(calidad '+c.calidad+')</span>':''):'<span class="sens-sin">'+esc(c.texto)+'</span>'}</li>`).join(''):'';
  const sn=r&&r.sensores?`<p class="note">Sensores: ${esc(r.sensores.presentes.map(k=>CAP.SENSORES.find(x=>x.k===k)?.t||k).join(', ')||'ninguno')}${r.sensores.fallos&&r.sensores.fallos.length?' · <b>fallaron en vuelo:</b> '+esc(r.sensores.fallos.map(x=>`${x.t} (${x.t_s!=null?fmt(x.t_s,0)+' s':'?'})`).join(', ')):''}</p>`:'';
  return`<h4>Análisis con lo recibido por radio</h4>${sn}<table class="sg-t"><tbody>${filas.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
- ${a.planeos&&a.planeos.length?`<h4>Planeos</h4><div class="scroll"><table class="sg-t"><thead><tr><th>Tramo (s)</th><th>V aire</th><th>v_z</th><th>L/D</th><th>γ</th><th>Cómo</th></tr></thead><tbody>${a.planeos.map(p=>`<tr><td>${f(p.t_ini_s,0)}–${f(p.t_fin_s,0)}</td><td class="n">${f(p.v_aire_ms,1)}</td><td class="n">${f(p.vz_ms,2)}</td><td class="n"><b>${f(p.ld,1)}</b></td><td class="n">${f(p.gamma_deg,1)}°</td><td>${esc(p.como)}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${a.planeos&&a.planeos.length?`<h4>${a.planeos.every(p=>p.fiable===false)?'Descensos (motor desconocido: no son planeos seguros)':'Planeos'}</h4><div class="scroll"><table class="sg-t"><thead><tr><th>Tramo (s)</th><th>V aire</th><th>v_z</th><th>L/D</th><th>γ</th><th>Cómo</th></tr></thead><tbody>${a.planeos.map(p=>`<tr><td>${f(p.t_ini_s,0)}–${f(p.t_fin_s,0)}</td><td class="n">${f(p.v_aire_ms,1)}</td><td class="n">${f(p.vz_ms,2)}</td><td class="n">${p.fiable===false?`<span class="capq" title="No se sabe si el motor iba parado: no vale como L/D">(${f(p.ld,1)})</span>`:`<b>${f(p.ld,1)}</b>`}</td><td class="n">${f(p.gamma_deg,1)}°</td><td>${esc(p.como)}</td></tr>`).join('')}</tbody></table></div>`:''}
  ${a.maniobras&&a.maniobras.length?`<h4>Marcas del ayudante</h4><ul>${a.maniobras.map(m=>`<li>T${m.t_s>=0?'+':''}${f(m.t_s,1)} s · <b>${esc(m.etiqueta)}</b>${m.nota?' — '+esc(m.nota):''}</li>`).join('')}</ul>`:''}
  ${a.avisos&&a.avisos.length?`<p class="note">${a.avisos.map(esc).join('<br>')}</p>`:''}${cs?`<details><summary>Con qué se ha calculado cada cosa</summary><ul>${cs}</ul></details>`:''}`}
 /* abrir una sesión .tlm (líneas $TLM y, si las hay, «# REF {…}» y «# MARCA {…}») */
@@ -2617,6 +2619,39 @@ $('#m-zip').addEventListener('click',async()=>{const b=$('#m-zip');b.disabled=tr
   const n=((r.headers.get('content-disposition')||'').match(/filename="([^"]+)"/)||[])[1]||`${SAVED_ID}.zip`;descargarBlob(n,await r.blob())}
  catch(e){toast('No se pudo descargar la carpeta del vuelo: '+esc(e.message||''))}finally{pintarPanel()}});
 $('#m-csv').addEventListener('click',()=>download(`ucaair_resultados_${stamp()}.csv`,resultsCSV()));
+/* ---------- «Descargar todo junto»: un ZIP con todo lo que se puede descargar por separado ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+/** ZIP sin compresión (como el del portátil). @param {{nombre:string,datos:Uint8Array,fecha?:Date}[]} A */
+function crearZipWeb(A){const enc=new TextEncoder(),partes=[],central=[];let pos=0;
+ for(const a of A){const nm=enc.encode(a.nombre),d=a.fecha||new Date(),t=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),f=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),c=crc32(a.datos),n=a.datos.length;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,t,true);h.setUint16(12,f,true);h.setUint32(14,c,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);
+  partes.push(h.buffer,nm,a.datos);
+  const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(12,t,true);cd.setUint16(14,f,true);cd.setUint32(16,c,true);cd.setUint32(20,n,true);cd.setUint32(24,n,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,pos,true);
+  central.push(cd.buffer,nm);pos+=30+nm.length+n}
+ const tam=central.reduce((s,x)=>s+(x.byteLength),0),fin=new DataView(new ArrayBuffer(22));fin.setUint32(0,0x06054b50,true);fin.setUint16(8,A.length,true);fin.setUint16(10,A.length,true);fin.setUint32(12,tam,true);fin.setUint32(16,pos,true);
+ return new Blob([...partes,...central,fin.buffer],{type:'application/zip'})}
+/** Archivos de un ZIP sin comprimir (el de la carpeta del vuelo que da el portátil). */
+function leerZipWeb(buf){const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),out=[];let i=0;
+ while(i+30<=u.length&&v.getUint32(i,true)===0x04034b50){const metodo=v.getUint16(i+8,true),n=v.getUint32(i+18,true),ln=v.getUint16(i+26,true),le=v.getUint16(i+28,true);if(metodo!==0)throw new Error('ZIP comprimido');
+  const nombre=dec.decode(u.subarray(i+30,i+30+ln)),ini=i+30+ln+le;out.push({nombre,datos:u.slice(ini,ini+n)});i=ini+n}
+ return out}
+const pngDe=cv=>new Promise(r=>{try{if(!cv||!cv.width||!cv.height)return r(null);cv.toBlob(b=>b?b.arrayBuffer().then(x=>r(new Uint8Array(x)),()=>r(null)):r(null),'image/png')}catch(e){r(null)}});
+$('#m-todo').addEventListener('click',async()=>{const b=$('#m-todo'),txt=b.textContent;b.disabled=true;b.textContent='Preparando el ZIP…';
+ try{const enc=new TextEncoder(),A=[],st=stamp(),raiz=`ucaair_${st}`,usados=new Set(),poner=(nombre,datos)=>{let n=`${raiz}/${nombre}`,k=2;while(usados.has(n))n=`${raiz}/${nombre.replace(/(\.\w+)$/,`_${k++}$1`)}`;usados.add(n);A.push({nombre:n,datos:typeof datos==='string'?enc.encode(datos):datos})};
+  if(live.pk.length)poner(`ucaair_sesion_${st}.csv`,liveCSV());
+  if(RES){try{poner(`ucaair_resultados_${st}.csv`,resultsCSV())}catch(e){}}
+  if(SAVED.length)poner(`ucaair_vuelos_${st}.json`,JSON.stringify(SAVED,null,1));
+  for(const c of charts){const pest=(c.el.closest('section.view')||{}).id||'',dir=pest==='v-live'?'graficas_en_vivo':pest==='v-post'?'graficas_del_vuelo':'graficas',tit=c.isTrack?((c.el.querySelector('.ch-t')||{}).textContent||'mapa'):c.o.title;
+   const conDatos=c.isTrack?!!(c.segs&&c.segs.length):!!(c.x&&c.x.length&&c.o.series.some(se=>(c.y[se.k]||[]).some(v=>v!=null&&isFinite(v))));if(!conDatos)continue;
+   if(!c.isTrack){const v=c.view;c.view=null;try{poner(`${dir}/ucaair_${slug(tit)}.csv`,tablaTramo(c,1e9).csv)}finally{c.view=v}}
+   if(c.cv&&c.cv.getClientRects().length){const png=await pngDe(c.cv);if(png)poner(`${dir}/ucaair_${slug(tit)}.png`,png)}}
+  let notaCarpeta='';
+  if(SAVED_ID&&SAVED_KIND==='asis'&&Store.kind==='asis'){try{const r=await Asis.req(`/api/vuelos/${encodeURIComponent(SAVED_ID)}/carpeta.zip`);if(!r.ok)throw new Error('error '+r.status);
+    for(const f of leerZipWeb(await r.arrayBuffer()))poner(`carpeta_del_vuelo/${f.nombre}`,f.datos)}catch(e){notaCarpeta=' (sin la carpeta del vuelo del portátil: '+(e.message||'no se pudo leer')+')'}}
+  if(!A.length){toast('Todavía no hay nada que descargar: ni sesión en vivo, ni vuelo cargado, ni vuelos guardados.');return}
+  descargarBlob(`${raiz}.zip`,crearZipWeb(A));toast(`ZIP con ${A.length} archivo${A.length>1?'s':''}${esc(notaCarpeta)}.`)}
+ catch(e){toast('No se pudo preparar el ZIP: '+esc(e.message||''))}finally{b.disabled=false;b.textContent=txt}});
 $('#m-json').addEventListener('click',()=>download(`ucaair_vuelos_${stamp()}.json`,JSON.stringify(SAVED,null,1),'application/json'));
 $('#m-pr').addEventListener('click',()=>{cerrarPanel(false);showTab('v-post');setTimeout(()=>{try{window.print()}catch(e){}},400)});
 $('#m-tema').addEventListener('click',()=>{$('#theme').click();pintarPanel()});
@@ -2772,14 +2807,16 @@ async function revisarIA(forzado){if(!RES||!AI.ready())return;if(!forzado&&!ajus
  catch(e){REV.estado='';REV.error=e.status===401?'Hace falta el PIN del equipo para la revisión con IA.':'La revisión con IA no ha funcionado: '+(e.message||'error')}
  pintarRevs()}
 /** Si llega (por el portátil) una revisión nueva del vuelo abierto, se pinta. */
+/** Quita los avisos de la IA que solo dicen que faltan sensores que no estaban instalados (no es un fallo). */
+const sinAusentes=(L,r)=>{try{return CAP.filtrarRevisionSensores(L||[],r&&(r.sensores||(r.vivo&&r.vivo.sensores))).items}catch(e){return L||[]}};
 function sincRev(){if(!SAVED_ID||!RES)return;const r=SAVED.find(x=>x.id===SAVED_ID);if(!r)return;let c=false;
- if(r.revisionIA&&r.revisionIA.fecha!==REV.iaFecha&&REV.estado!=='pide'){Object.assign(REV,{ia:r.revisionIA.items||[],iaFecha:r.revisionIA.fecha,iaAviso:r.revisionIA.aviso||'',estado:'',iaSinGuardar:false});c=true}
+ if(r.revisionIA&&r.revisionIA.fecha!==REV.iaFecha&&REV.estado!=='pide'){Object.assign(REV,{ia:sinAusentes(r.revisionIA.items,r),iaFecha:r.revisionIA.fecha,iaAviso:r.revisionIA.aviso||'',estado:'',iaSinGuardar:false});c=true}
  if(r.revisionMarcas&&JSON.stringify(r.revisionMarcas)!==JSON.stringify(REV.marcas)){REV.marcas={...r.revisionMarcas};c=true}if(c)pintarRevs()}
 /** Al abrir un vuelo guardado: se recupera su revisión y sus marcas. */
 function abrirGuardado(r){SAVED_ID=r.id;SAVED_NAME=r.name;SAVED_KIND=Store.kind;$('#sv-n').value=r.name;
- Object.assign(REV,{ia:r.revisionIA?r.revisionIA.items||[]:null,iaFecha:r.revisionIA?r.revisionIA.fecha:'',iaAviso:r.revisionIA&&r.revisionIA.aviso||'',marcas:{...(r.revisionMarcas||{})},estado:'',error:'',iaSinGuardar:false});pintarRevs();ctxResumen()}
+ Object.assign(REV,{ia:r.revisionIA?sinAusentes(r.revisionIA.items,r):null,iaFecha:r.revisionIA?r.revisionIA.fecha:'',iaAviso:r.revisionIA&&r.revisionIA.aviso||'',marcas:{...(r.revisionMarcas||{})},estado:'',error:'',iaSinGuardar:false});pintarRevs();ctxResumen()}
 /** Avisos de la IA de un vuelo en vivo que espera su SD (en su tarjeta). */
-function revPend(p){const L=filtrar(((p.revisionIA&&p.revisionIA.items)||[]).map(x=>({...x,fuente:'ia'})),p.revisionMarcas||{},false);return L.length?`<ul class="revs">${L.map(x=>liRev(x,'p:'+p.id)).join('')}</ul>`:''}
+function revPend(p){const L=filtrar(sinAusentes(p.revisionIA&&p.revisionIA.items,p).map(x=>({...x,fuente:'ia'})),p.revisionMarcas||{},false);return L.length?`<ul class="revs">${L.map(x=>liRev(x,'p:'+p.id)).join('')}</ul>`:''}
 
 /* ---------- «Cómo se calcula cada cosa» ---------- */
 const ALFA_SVG=`<svg class="alfa-svg" viewBox="0 0 600 210" role="img" aria-label="Dibujo: el ángulo de ataque α es el ángulo entre la cuerda del ala y la dirección en la que se mueve el avión">

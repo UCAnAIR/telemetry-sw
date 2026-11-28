@@ -8,6 +8,18 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.4.0 · 29/11/2026 · tras el primer vuelo real
+- **Menú ☰ → Guardar archivos → «Descargar todo junto (ZIP)»**: un solo ZIP con la sesión en vivo (CSV), los
+  resultados, todas las gráficas con datos (CSV e imagen PNG, en «gráficas en vivo» y «gráficas del vuelo»),
+  todos los vuelos (JSON) y, si el vuelo está guardado en el portátil, su carpeta completa. Funciona también
+  desde el móvil.
+- **Sensores no instalados**: los que la caja no detecta al arrancar ya no salen como fallo en la revisión de la
+  IA. La nota para la IA dice que es lo previsto, y `filtrarRevisionSensores` quita los avisos que solo dicen que
+  faltan (también en vuelos ya guardados). Si un sensor que funcionaba falla en vuelo, el aviso se mantiene.
+- **Planeos con solo GPS**: sin acelerador ni corriente, los tramos de bajada automáticos salen como
+  «descensos (motor desconocido)» y no cuentan para «Mejor planeo (L/D)». Con marcas, INA219 o receptor, igual que antes.
+- Pruebas nuevas en `pruebas/capacidades.test.mjs` (filtro de la revisión con el caso del primer vuelo y descensos sin motor conocido).
+
 ### 2.3.2 · 27/11/2026 · icono de Gabriel
 - Icono propio: trompeta entre dos alas, emitiendo ondas (`web/assets/gabriel.svg`, `.ico` y `.png`).
 - Es el icono de la pestaña del navegador y del acceso directo «Gabriel» (`Instalar.bat`).

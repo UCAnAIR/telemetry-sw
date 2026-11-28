@@ -28,10 +28,10 @@ import { ProxyTeselas, crearDescargador, PNOA, ESRI } from './teselas.mjs';
 import { DetectorVuelo, parsearTLM, resultadosVivo, EstimadorViento, VientoBrujula } from './vivo.mjs';
 import { SimulacionEnVivo, lineaTLM } from './simulador.mjs';
 import { parsearSEN } from './caja.mjs';
-import { ReferenciasAuto, refsVacias, validarRef, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, alt0De, rumboDespegueCalidad, analizarVuelo, ETIQUETAS_MARCA, EstadoSensores, capacidades, notaSensores, notaEventos, marcarRevisar, quitarRevisar, notaReferencias } from './capacidades.mjs';
+import { ReferenciasAuto, refsVacias, validarRef, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, alt0De, rumboDespegueCalidad, analizarVuelo, ETIQUETAS_MARCA, EstadoSensores, capacidades, notaSensores, notaEventos, marcarRevisar, quitarRevisar, notaReferencias, filtrarRevisionSensores } from './capacidades.mjs';
 
 const r1 = v => Math.round(v * 10) / 10;
-export const VERSION = '2.3.2';
+export const VERSION = '2.4.0';
 const MB = 1024 * 1024;
 /** Límites de tamaño de las peticiones. */
 export const LIMITES = { json: 2 * MB, contexto: 6 * MB, csv: 20 * MB };
@@ -495,6 +495,9 @@ export async function crearAsistente(o) {
     ws.difundirJSON({ tipo: 'consumo', consumo: consumoPublico() });
     if (tipo.startsWith('revision')) {
       const rv = leerRevision(r.texto, tipo === 'revision_vivo' ? CLAVES_VIVO : CLAVES_SD);
+      // Los sensores que no estaban instalados no son un fallo: se quitan los avisos que solo dicen eso.
+      const sensRev = tipo === 'revision_vivo' ? ((vuelos || []).find(x => x.id === vueloId) || await leerVuelo(vueloId))?.sensores : contexto?.sensores;
+      rv.items = filtrarRevisionSensores(rv.items, sensRev).items;
       return { ...r, modelo, ia: modo, items: rv.items, aviso: !rv.valido ? 'La IA no devolvió una revisión con el formato esperado: se ha ignorado.' : rv.descartados ? `Se han descartado ${rv.descartados} avisos con formato incorrecto.` : '' };
     }
     return { ...r, modelo, ia: modo };
