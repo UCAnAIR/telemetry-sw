@@ -8,6 +8,10 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.4.2 · 30/11/2026 · La lista de vuelos se actualiza sola
+- El asistente vuelve a mirar la carpeta de vuelos cada vez que se piden (web, IA): una carpeta de vuelo copiada a mano (p. ej. un vuelo que se guardó en el portátil porque el Drive no estaba disponible) aparece sin reiniciar el programa.
+- Prueba nueva en `pruebas/carpetas.test.mjs`.
+
 ### 2.4.1 · 29/11/2026 · Post-vuelo acepta la grabación en vivo
 - Al cargar en Post-vuelo el CSV de la grabación en vivo (el que se descarga de «En vivo») ya no sale «Faltan columnas: az, gy, p_pa»: se reconoce y se analiza con lo que trae (GPS y enlace), igual que «Analizar lo recibido», y explica qué no se puede calcular sin la SD (ángulo de ataque, polar, C_L).
 - Prueba nueva: `tests/t9.js`.

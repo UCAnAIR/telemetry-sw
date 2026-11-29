@@ -31,7 +31,7 @@ import { parsearSEN } from './caja.mjs';
 import { ReferenciasAuto, refsVacias, validarRef, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, alt0De, rumboDespegueCalidad, analizarVuelo, ETIQUETAS_MARCA, EstadoSensores, capacidades, notaSensores, notaEventos, marcarRevisar, quitarRevisar, notaReferencias, filtrarRevisionSensores } from './capacidades.mjs';
 
 const r1 = v => Math.round(v * 10) / 10;
-export const VERSION = '2.4.1';
+export const VERSION = '2.4.2';
 const MB = 1024 * 1024;
 /** Límites de tamaño de las peticiones. */
 export const LIMITES = { json: 2 * MB, contexto: 6 * MB, csv: 20 * MB };

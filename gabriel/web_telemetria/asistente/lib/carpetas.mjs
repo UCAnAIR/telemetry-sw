@@ -44,12 +44,15 @@ export class AlmacenCarpetas {
     this.migrados = await this._migrar();
   }
 
+  /** Lee qué carpetas hay. Se llama al arrancar y cada vez que se piden los vuelos, para ver también las carpetas
+   *  copiadas a mano (p. ej. un vuelo que se guardó en el portátil porque el Drive no estaba) sin reiniciar el programa. */
   async _indexar() {
-    this.idx.clear();
+    const nuevo = new Map();
     for (const e of await readdir(this.carpeta, { withFileTypes: true }).catch(() => [])) {
       if (!e.isDirectory() || e.name.startsWith('_')) continue;
-      try { const v = JSON.parse(await readFile(join(this.carpeta, e.name, 'vuelo.json'), 'utf8')); if (idValido(v.id)) this.idx.set(v.id, e.name); } catch { /* sin vuelo.json */ }
+      try { const v = JSON.parse(await readFile(join(this.carpeta, e.name, 'vuelo.json'), 'utf8')); if (idValido(v.id) && !nuevo.has(v.id)) nuevo.set(v.id, e.name); } catch { /* sin vuelo.json */ }
     }
+    this.idx = nuevo;
   }
 
   /** Vuelos del formato anterior (<id>.json suelto, con .csv y .tlm): pasan a su carpeta. Los originales se guardan en _migrados/. */
@@ -87,6 +90,7 @@ export class AlmacenCarpetas {
   }
 
   async listar() {
+    await this._indexar();
     const out = [];
     for (const [id, n] of this.idx) {
       try {
@@ -98,6 +102,7 @@ export class AlmacenCarpetas {
   }
 
   async leer(id) {
+    if (idValido(id) && !this.idx.has(id)) await this._indexar();
     const d = this._dir(id); if (!d) return null;
     try { const v = JSON.parse(await readFile(join(d, 'vuelo.json'), 'utf8')); return { ...v, carpeta: this.idx.get(id), tieneCsv: existsSync(join(d, 'sd.csv')), tieneTlm: existsSync(join(d, 'vivo.tlm')), adjuntos: await this.listarAdjuntos(id) }; }
     catch { return null; }

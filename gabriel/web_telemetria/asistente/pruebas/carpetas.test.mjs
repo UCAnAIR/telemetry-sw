@@ -157,3 +157,15 @@ test('la IA ve el contexto y los adjuntos: las imágenes y los PDF llegan como b
     assert.match(s.cliente.llamadas[0].system, /Cita de dónde sale cada medida/);
   } finally { await s.cerrar(); }
 });
+
+test('una carpeta de vuelo copiada a mano con el programa abierto aparece sin reiniciar', async () => {
+  const s = await montar();
+  try {
+    assert.equal((await (await s.pedir('/api/vuelos')).json()).length, 0);
+    const d = join(s.dir, 'vuelos', '2026-11-28_1244_vuelo01'); await mkdir(d, { recursive: true });
+    await writeFile(join(d, 'vuelo.json'), JSON.stringify(vuelo('vivo20261128_124450', { name: 'Vuelo en vivo 28/11 12:44' })));
+    const L = await (await s.pedir('/api/vuelos')).json();
+    assert.deepEqual(L.map(v => v.id), ['vivo20261128_124450']);
+    assert.equal((await (await s.pedir('/api/vuelos/vivo20261128_124450')).json()).name, 'Vuelo en vivo 28/11 12:44');
+  } finally { await s.cerrar(); }
+});
