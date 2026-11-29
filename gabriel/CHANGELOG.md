@@ -8,6 +8,10 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.4.1 · 29/11/2026 · Post-vuelo acepta la grabación en vivo
+- Al cargar en Post-vuelo el CSV de la grabación en vivo (el que se descarga de «En vivo») ya no sale «Faltan columnas: az, gy, p_pa»: se reconoce y se analiza con lo que trae (GPS y enlace), igual que «Analizar lo recibido», y explica qué no se puede calcular sin la SD (ángulo de ataque, polar, C_L).
+- Prueba nueva: `tests/t9.js`.
+
 ### 2.4.0 · 29/11/2026 · tras el primer vuelo real
 - **Menú ☰ → Guardar archivos → «Descargar todo junto (ZIP)»**: un solo ZIP con la sesión en vivo (CSV), los
   resultados, todas las gráficas con datos (CSV e imagen PNG, en «gráficas en vivo» y «gráficas del vuelo»),
