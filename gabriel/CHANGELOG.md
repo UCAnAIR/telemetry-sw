@@ -8,6 +8,12 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.5.0 · 30/11/2026 · Sin falsos despegues · RSSI del LR02
+- **Falsos despegues con solo GPS**: la altura del GPS deriva (8–15 m con la caja quieta) y se tomaba por despegue. Sin barómetro, ahora hace falta velocidad de vuelo (> 6 m/s, o subir y a la vez ir a > 3 m/s) durante 3 s. Probado con las grabaciones del 28/11: el vuelo real se detecta; la deriva en tierra, no.
+- **No gasta IA en lo que no parece un vuelo**: si al terminar no llega a 7 m/s, 8 m de altura o 15 s en el aire, se guarda como «Posible falso despegue» y la IA **no** lo resume ni lo revisa sola (se puede pedir a mano).
+- **RSSI del LR02 de tierra**: si se activa `AT+DRSSI1` en el LR02 de tierra (si su firmware lo tiene; ver guía, apartado 4.2b), el programa lo reconoce solo y lo guarda en la columna `rssi` (CSV, vivo.tlm, enlace). Sin activarlo, todo sigue igual. El LR02 no da SNR.
+- Pruebas nuevas: `pruebas/falsos_rssi.test.mjs` (121/121).
+
 ### 2.4.2 · 30/11/2026 · La lista de vuelos se actualiza sola
 - El asistente vuelve a mirar la carpeta de vuelos cada vez que se piden (web, IA): una carpeta de vuelo copiada a mano (p. ej. un vuelo que se guardó en el portátil porque el Drive no estaba disponible) aparece sin reiniciar el programa.
 - Prueba nueva en `pruebas/carpetas.test.mjs`.

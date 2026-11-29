@@ -182,6 +182,20 @@
      f) Manda +++ para salir (contesta «Exit AT»). Si no sales, no recibe nada.
      g) CIERRA el monitor serie (si no, el puerto queda ocupado para el programa del portátil).
 
+ 4.2b (Opcional) Que el LR02 de tierra diga con qué fuerza recibe (RSSI)
+     Sirve para saber si el enlace va sobrado o al límite (por debajo de unos −115 dBm, al límite).
+     No cambia la emisión de la caja (sigue siendo legal): solo añade 1 byte al final de lo que
+     el LR02 de tierra le pasa al portátil. Gabriel 2.5.0 o más nuevo lo reconoce solo.
+     a) Igual que en 4.2: monitor a 9600, «Both NL & CR», +++ hasta «Entry AT».
+     b) Manda:  AT+DRSSI
+          · Si contesta «+DRSSI=0»: tu módulo lo tiene. Sigue con c).
+          · Si contesta ERROR o nada: tu firmware (V2.2.0) no lo tiene. Manda +++ para salir y
+            déjalo así: todo funciona igual, solo que sin RSSI.
+     c) Manda:  AT+DRSSI1   y luego   AT+RESET
+     d) Comprueba: +++, AT+DRSSI → «+DRSSI=1». Luego +++ para salir y cierra el monitor.
+     e) Al abrir Gabriel, a las ~3 tramas ya sale el RSSI (columna rssi del CSV y estado del enlace).
+     Para quitarlo: AT+DRSSI0 y AT+RESET.
+
  4.3 Por qué en el monitor de tierra «no sale casi nada»
      La caja no manda texto por radio: manda tramas BINARIAS cortas (unos 20–40 bytes),
      para caber en el 10 % legal. El monitor de Arduino no sabe enseñarlas. Quien las

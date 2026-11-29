@@ -33,7 +33,22 @@ export const UMBRALES = {
   previo: 40,        // s de datos antes del despegue que se guardan (carrera de despegue)
   altAireGps: 5,     // m: sin barómetro, la altura del GPS tiene ±1–2 m de ruido y deriva
   altTierraGps: 4,   // m
+  // Solo GPS: su altura deriva (8–15 m en unos minutos con la caja quieta, 28/11/2026), pero su velocidad (Doppler) es fiable.
+  // Así que sin barómetro hace falta moverse de verdad: velocidad de vuelo, o subir y a la vez moverse.
+  vMovGps: 3,        // m/s: con la subida de altura, además hay que ir al menos a esto
+  sostenAireGps: 3,  // s seguidos (≈3 paquetes a 1 Hz): un salto suelto de velocidad del GPS no basta
 };
+
+/** Mínimos para que un vuelo en vivo se trate como real (si no, se guarda como «posible falso despegue» y la IA no lo resume sola). */
+export const MINIMOS_VUELO = { duracion_s: 15, altura_m: 8, v_suelo_ms: 7 };
+/** @param {object} m resultados de resultadosVivo @returns {string|null} por qué parece un falso despegue, o null si parece un vuelo */
+export function vueloDudoso(m) {
+  const u = MINIMOS_VUELO, por = [];
+  if (!(m.v_suelo_max_ms >= u.v_suelo_ms)) por.push(`velocidad máx. ${Number.isFinite(m.v_suelo_max_ms) ? m.v_suelo_max_ms.toFixed(1) : '?'} m/s (< ${u.v_suelo_ms})`);
+  if (!(m.altura_max_m >= u.altura_m)) por.push(`altura máx. ${Number.isFinite(m.altura_max_m) ? m.altura_max_m.toFixed(1) : '?'} m (< ${u.altura_m})`);
+  if (!(m.duracion_vuelo_s >= u.duracion_s)) por.push(Number.isFinite(m.duracion_vuelo_s) ? `${m.duracion_vuelo_s.toFixed(0)} s en el aire (< ${u.duracion_s})` : 'no se ve despegue ni toma');
+  return por.length ? por.join('; ') : null;
+}
 
 /**
  * Detector de despegue y aterrizaje.
@@ -67,10 +82,11 @@ export class DetectorVuelo {
       const alt0 = this._alturaSalida();
       // Sin barómetro (la altura es la del GPS): umbral de altura mayor por el ruido del GPS
       const sinBaro = !Number.isFinite(p.vz) && Number.isFinite(p.vz_gps);
-      const aire = (Number.isFinite(p.alt) && p.alt - alt0 > (sinBaro ? this.u.altAireGps : this.u.altAire)) || (p.gs ?? 0) > this.u.vAire;
+      const gs = p.gs ?? 0, sube = Number.isFinite(p.alt) && p.alt - alt0 > (sinBaro ? this.u.altAireGps : this.u.altAire);
+      const aire = sinBaro ? gs > this.u.vAire || (sube && gs > this.u.vMovGps) : sube || gs > this.u.vAire;
       if (!aire) { this.desdeAire = null; return; }
       if (this.desdeAire == null) this.desdeAire = t;
-      if (t - this.desdeAire >= this.u.sostenAire) {
+      if (t - this.desdeAire >= (sinBaro ? this.u.sostenAireGps : this.u.sostenAire)) {
         this.fase = 'aire'; this.alt0 = alt0; this.paquetes = this.previos.slice(); this.previos = []; this.desdeTierra = null;
         this.o.onDespegue?.({ t_ms: p.t_ms, alt0 });
       }

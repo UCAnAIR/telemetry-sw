@@ -88,12 +88,30 @@ export { parsearSEN } from './capacidades.mjs';
  * Entrada del USB: separa líneas de texto y, a la vez, busca tramas binarias de la caja.
  * @param {(linea:string, origen:'texto'|'binario')=>void} onLinea
  */
+/** Byte de RSSI que añade el LR02 con AT+DRSSI1 → dBm (vale si lo da con signo, -60 = 0xC4, o en positivo, 60 = -60 dBm). */
+export const rssiDeByte = b => (b >= 128 ? b - 256 : -b);
+
 export class EntradaUSB {
-  constructor(onLinea) { this.onLinea = onLinea; this.buf = new Uint8Array(3 + MAX_CARGA + 2); this.n = 0; this.total = 0; this.texto = []; this.buenas = 0; this.malas = 0; this.formato = null; }
+  /** @param {(linea:string, origen:'texto'|'binario')=>void} onLinea @param {{esperaRssiMs?:number}} [o] */
+  constructor(onLinea, o = {}) {
+    this.onLinea = onLinea; this.buf = new Uint8Array(3 + MAX_CARGA + 2); this.n = 0; this.total = 0; this.texto = []; this.buenas = 0; this.malas = 0; this.formato = null;
+    // RSSI del LR02 de tierra (AT+DRSSI1): un byte justo detrás de cada trama. Se detecta solo: si 3 tramas seguidas
+    // traen exactamente 1 byte suelto detrás, a partir de ahí ese byte es el RSSI. Sin AT+DRSSI1 no cambia nada.
+    this.conRssi = false; this.racha = 0; this.fallosRssi = 0; this.sueltos = 0; this.pend = null; this.esperaRssiMs = o.esperaRssiMs ?? 300; this.rssi = null;
+  }
   /** @param {Uint8Array|Buffer|number[]|string} trozo (una cadena se toma como una línea ya completa) */
   meter(trozo) {
     if (typeof trozo === 'string') { this._texto(trozo); return; }
-    for (const b of trozo) { this._binario(b); this._caracter(b); }
+    for (const b of trozo) {
+      if (this.pend) { this._soltar(rssiDeByte(b)); this._caracter(b); continue; } // este byte es el RSSI de la trama anterior
+      this.sueltos++; this._binario(b); this._caracter(b);
+    }
+  }
+  /** Saca la línea de la trama que esperaba su RSSI. @param {number|null} rssi */
+  _soltar(rssi) {
+    const p = this.pend; this.pend = null; clearTimeout(p.reloj);
+    if (rssi == null) { if (++this.fallosRssi >= 3) { this.conRssi = false; this.racha = 0; } } else { this.fallosRssi = 0; this.rssi = rssi; }
+    this.onLinea(p.c.tipo === 'datos' ? lineaTLM(p.c, rssi ?? '') : lineaSEN(p.c), 'binario');
   }
   _texto(l) { l = l.replace(/\r$/, ''); if (/^\$(TLM|SEN|SD),/.test(l)) { this.formato ||= 'texto'; this.onLinea(l.trim(), 'texto'); } }
   _caracter(b) {
@@ -113,6 +131,10 @@ export class EntradaUSB {
     const c = leerCarga(this.buf.slice(3, 3 + len));
     if (!c) { this.malas++; return; }
     this.buenas++; this.formato ||= 'binario';
+    // ¿Cuántos bytes sueltos hubo entre la trama anterior y esta? (1 siempre = el LR02 añade el RSSI)
+    const entre = this.sueltos - (5 + len); this.sueltos = 0;
+    if (!this.conRssi && this.buenas > 1) { this.racha = entre === 1 ? this.racha + 1 : 0; if (this.racha >= 3) { this.conRssi = true; this.fallosRssi = 0; } }
+    if (this.conRssi) { this.pend = { c, reloj: setTimeout(() => this.pend && this._soltar(null), this.esperaRssiMs) }; this.pend.reloj.unref?.(); return; }
     this.onLinea(c.tipo === 'datos' ? lineaTLM(c) : lineaSEN(c), 'binario');
   }
 }

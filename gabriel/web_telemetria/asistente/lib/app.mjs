@@ -25,13 +25,13 @@ import { AlmacenCarpetas } from './carpetas.mjs';
 import { actualizarContexto } from './informe.mjs';
 import { mimeDe, tipoAdjunto, nombreAdjunto, infoSTL } from './adjuntos.mjs';
 import { ProxyTeselas, crearDescargador, PNOA, ESRI } from './teselas.mjs';
-import { DetectorVuelo, parsearTLM, resultadosVivo, EstimadorViento, VientoBrujula } from './vivo.mjs';
+import { DetectorVuelo, parsearTLM, resultadosVivo, EstimadorViento, VientoBrujula, vueloDudoso } from './vivo.mjs';
 import { SimulacionEnVivo, lineaTLM } from './simulador.mjs';
 import { parsearSEN } from './caja.mjs';
 import { ReferenciasAuto, refsVacias, validarRef, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, alt0De, rumboDespegueCalidad, analizarVuelo, ETIQUETAS_MARCA, EstadoSensores, capacidades, notaSensores, notaEventos, marcarRevisar, quitarRevisar, notaReferencias, filtrarRevisionSensores } from './capacidades.mjs';
 
 const r1 = v => Math.round(v * 10) / 10;
-export const VERSION = '2.4.2';
+export const VERSION = '2.5.0';
 const MB = 1024 * 1024;
 /** Límites de tamaño de las peticiones. */
 export const LIMITES = { json: 2 * MB, contexto: 6 * MB, csv: 20 * MB };
@@ -309,6 +309,9 @@ export async function crearAsistente(o) {
       else if (B.length) Object.assign(v.m, { viento_ms: v.m.viento_brujula_ms, viento_desde_deg: v.m.viento_brujula_desde_deg, viento_metodo: `brújula + GPS (mediana de ${B.length} ventanas buenas; no hubo círculo completo)` });
       else v.m.viento_metodo = 'sin círculo completo ni brújula: velocidades respecto al suelo sin corregir'; }
     v.estado = 'esperando_sd';
+    // ¿Falso despegue? (deriva o saltos del GPS con el avión en tierra): se guarda igual, marcado, y la IA no lo resume sola.
+    { const dud = vueloSimulado ? null : vueloDudoso(v.m);
+      if (dud) { v.dudoso = dud; v.name = v.name.replace('Vuelo en vivo', 'Posible falso despegue'); v.notes = `Posible falso despegue (${dud}). No se ha pedido el resumen a la IA para no gastar; si fue un vuelo, pídelo a mano. Si no, bórralo.`; } }
     { const fx = paquetes.find(p => p.fix > 0 && Number.isFinite(p.lat) && p.lat !== 0); const mt = await meteoDe(fx ? { lat: fx.lat, lon: fx.lon } : null, inicio); if (mt) v.meteo = mt; }
     // Referencias, eventos y sensores del vuelo, y análisis con lo recibido (con los sensores que haya; vale sin SD)
     { const t0 = paquetes[0].t_ms, t1 = paquetes[paquetes.length - 1].t_ms;
@@ -330,14 +333,15 @@ export async function crearAsistente(o) {
       v.sensores.nota = notaSensores(v.sensores) + ' ' + notaEventos(v.eventosModo, v.marcas); }
     await pendientes.guardar(v);
     await pendientes.guardarTlm(v.id, paquetes.map(lineaTLM).join('\n'));
-    ws.difundirJSON({ tipo: 'vuelo_vivo', vuelo: { id: v.id, name: v.name, simulado: v.simulado, motivo } });
+    ws.difundirJSON({ tipo: 'vuelo_vivo', vuelo: { id: v.id, name: v.name, simulado: v.simulado, motivo, dudoso: v.dudoso || null } });
     ws.difundirJSON({ tipo: 'fase', fase: 'tierra' });
     ws.difundirJSON({ tipo: 'pendientes' });
     const aj = ajustesVer();
     // Las lanza el propio portátil: valen también en modo suscripción sin IA_COMPARTIDA.
-    if (iaConfigurada() && aj.autoVivo) await encolar('resumen_vivo', { vueloId: v.id });
-    if (iaConfigurada() && aj.revVivo) await encolar('revision_vivo', { vueloId: v.id });
-    if (iaConfigurada() && (aj.autoVivo || aj.revVivo)) procesarCola();
+    const ia = iaConfigurada() && !v.dudoso;
+    if (ia && aj.autoVivo) await encolar('resumen_vivo', { vueloId: v.id });
+    if (ia && aj.revVivo) await encolar('revision_vivo', { vueloId: v.id });
+    if (ia && (aj.autoVivo || aj.revVivo)) procesarCola();
     return v;
   }
 

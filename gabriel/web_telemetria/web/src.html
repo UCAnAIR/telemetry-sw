@@ -1873,7 +1873,7 @@ function ctl(o){
  if(o.tipo==='hola'&&o.eventosModo)ponerModoEventos(o.eventosModo,false);
  if(o.tipo==='simulacion'){const antes=SIMV.activa;simEstado(o);if(o.activa&&!antes){resetLive();evt(0,'Empieza la simulación del portátil (no es un vuelo real)')}
   if(!o.activa&&antes){const t=live.last?(live.last.t_ms-live.t0)/1000:0;evt(t,'Fin de la simulación');live.lastRx=0;setStatus('Portátil: simulación terminada','');kpis()}}
- if(o.tipo==='vuelo_vivo'){const v=o.vuelo||{};toast(`<b>${esc(v.name||'Vuelo')}</b> terminado. Queda «Esperando la SD»${Asis.e&&Asis.e.clave?' y la IA está preparando el resumen':''}.`,{t:'Ver',f:()=>showTab('v-saved')});cargarPend()}
+ if(o.tipo==='vuelo_vivo'){const v=o.vuelo||{};toast(v.dudoso?`<b>${esc(v.name)}</b>: no parece un vuelo (${esc(v.dudoso)}). Se ha guardado, pero la IA no lo resume para no gastar. Si fue un vuelo, pide el resumen a mano; si no, bórralo.`:`<b>${esc(v.name||'Vuelo')}</b> terminado. Queda «Esperando la SD»${Asis.e&&Asis.e.clave?' y la IA está preparando el resumen':''}.`,{t:'Ver',f:()=>showTab('v-saved')});cargarPend()}
  if(o.tipo==='viento'&&o.viento)ponerViento(o.viento,'portátil');
  if(o.tipo==='viento_brujula'&&o.viento)ponerVientoBrujula(o.viento);
  if(o.tipo==='sd'&&o.sd)pintarSD(o.sd,true);
