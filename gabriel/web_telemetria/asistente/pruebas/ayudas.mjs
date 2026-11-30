@@ -62,6 +62,13 @@ export async function montar({ env = {}, guion = [{ texto: 'Hola' }], internet =
     cerrar: () => a.cerrar() };
 }
 
+/** Sesiones completas grabadas: vuelos/<día>/sesion_completa_*.tlm → ['2026-11-28/sesion_completa_10h52.tlm', …]. */
+export async function sesionesEn(dir) {
+  const { readdir } = await import('node:fs/promises'); const out = [];
+  for (const d of await readdir(join(dir, 'vuelos')).catch(() => [])) if (/^\d{4}-\d{2}-\d{2}$/.test(d)) for (const f of await readdir(join(dir, 'vuelos', d))) if (f.startsWith('sesion_completa_')) out.push(`${d}/${f}`);
+  return out;
+}
+
 /** Lee una respuesta SSE completa y devuelve la lista de eventos. */
 export async function leerSSE(res) {
   const txt = await res.text();

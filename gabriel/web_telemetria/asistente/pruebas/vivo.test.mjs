@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { montar, json, leerSSE, contexto } from './ayudas.mjs';
+import { montar, json, leerSSE, contexto, sesionesEn } from './ayudas.mjs';
 import { DetectorVuelo, parsearTLM, resultadosVivo } from '../lib/vivo.mjs';
 import { simulate, lineaTLM, SimulacionEnVivo } from '../lib/simulador.mjs';
 
@@ -65,7 +65,7 @@ test('al aterrizar: «vuelo pendiente de SD» con resumen de la IA en cola sin i
     assert.equal(pend.length, 1); assert.equal(pend[0].origen, 'vivo'); assert.equal(pend[0].estado, 'esperando_sd');
     assert.equal(pend[0].ia.estado, 'pendiente');
     assert.equal((await (await s.pedir('/api/vuelos')).json()).length, 0, 'todavía no hay vuelo guardado: espera a la SD');
-    assert.equal((await readdir(join(s.dir, 'sesiones'))).length, 0, 'el flujo normal no llena sesiones/');
+    assert.equal((await sesionesEn(s.dir)).length, 0, 'el flujo normal no graba la sesión completa');
     const tipos = msgs.filter(m => m[0] === '{').map(m => JSON.parse(m).tipo);
     assert.ok(tipos.includes('vuelo_vivo') && tipos.includes('pendientes') && tipos.includes('fase'), tipos.join());
     // vuelve internet
@@ -152,7 +152,7 @@ test('simulación para todos: solo el portátil, la ven todos, marcada, y deja u
     assert.deepEqual(sims.map(m => m.activa), [true, false]);
     const [pe] = await (await s.pedir('/api/pendientes')).json();
     assert.equal(pe.simulado, true); assert.match(pe.name, /Simulación/);
-    const ses = await readdir(join(s.dir, 'sesiones'));
+    const ses = await sesionesEn(s.dir);
     assert.equal(ses.length, 1); assert.match(ses[0], /_sim\.tlm$/, 'la grabación manual de una simulación va marcada');
     ws.close();
   } finally { await s.cerrar(); }

@@ -244,13 +244,13 @@ Una pregunta del chat cuesta algo menos que un resumen; una comparación, algo m
 
 | Carpeta | Qué hay |
 |---|---|
-| `vuelos/AAAA-MM-DD_HHMM_vueloNN/` | **Una carpeta por vuelo** (hora de Madrid del despegue): `vuelo.json` (resultados, resúmenes, revisión y marcas), `sd.csv`, `vivo.tlm`, `resumen_vivo.md`, `resumen_sd.md`, `comparacion_sd_vivo.md`, `contexto.md`, `informe.md` y `adjuntos/` (fotos, PDF, CATIA, STEP, STL…). Los `.md` se abren con cualquier editor. |
-| `vuelos/_migrados/`, `vuelos/_papelera/` | Los `.json` del formato antiguo ya convertidos, y los vuelos borrados (no se pierden). |
+| `vuelos/AAAA-MM-DD/` | **Una carpeta por día** (fecha de Madrid del despegue). Dentro, la sesión completa si se graba (`sesion_completa_10h52.tlm`) y una carpeta por vuelo. |
+| `vuelos/AAAA-MM-DD/vueloN_HHhMM/` | **Una carpeta por vuelo**, numerados por orden en ese día (`vuelo1_12h44`, `vuelo2_13h05`…; «h» porque Windows no admite «:»): `vuelo1_12h44.tlm` (lo recibido por radio; se abre en la web con «Abrir sesión .tlm» y de ahí se baja en CSV), `vuelo.json` (resultados, resúmenes, revisión y marcas), `sd.csv`, `resumen_vivo.md`, `resumen_sd.md`, `comparacion_sd_vivo.md`, `contexto.md`, `informe.md` y `adjuntos/` (fotos, PDF, CATIA, STEP, STL…). Los `.md` se abren con cualquier editor. |
+| `vuelos/_migrados/`, `vuelos/_papelera/` | Los `.json` del formato antiguo ya convertidos, y los vuelos borrados (no se pierden). Las carpetas antiguas `AAAA-MM-DD_HHMM_vueloNN/` (con `vivo.tlm`) y las sesiones de `sesiones/` se pasan solas al formato por días al arrancar. |
 | `asistente/datos/pendientes/` | Vuelos en vivo **esperando su SD** (misma estructura de carpeta). |
 | `asistente/datos/` | Ajustes del equipo (`ajustes.json`), aviones, conversaciones del chat, la cola de la IA y el consumo del día. |
-| `sesiones/` | Solo si se activa la grabación suelta en el recuadro del portátil: `AAAAMMDD_HHMM.tlm`. |
 
-`vuelos/` y `sesiones/` van en `CARPETA_DATOS` (ver abajo). Haz copia de `vuelos/` de vez en cuando (o descarga el ZIP de cada vuelo desde el menú ☰).
+`vuelos/` va en `CARPETA_DATOS` (ver abajo). Haz copia de `vuelos/` de vez en cuando (o descarga el ZIP de cada vuelo desde el menú ☰).
 
 ### Flujo normal de un vuelo
 

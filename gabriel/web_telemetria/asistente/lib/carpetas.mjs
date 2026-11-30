@@ -1,9 +1,11 @@
-// Una carpeta por vuelo, legible fuera del programa (por ejemplo, en Google Drive):
+// Una carpeta por día y, dentro, una por vuelo, legible fuera del programa (por ejemplo, en Google Drive):
 //
-//   2026-11-24_1032_vuelo02/
-//     vuelo.json               metadatos y resultados (lo que usa el programa)
-//     sd.csv                   CSV original de la tarjeta SD
-//     vivo.tlm                 telemetría en vivo (líneas $TLM)
+//   2026-11-24/
+//     sesion_completa_10h20.tlm   la sesión entera (también en tierra), si se graba (la escribe el Grabador)
+//     vuelo1_10h32/
+//       vuelo1_10h32.tlm         telemetría en vivo de ese vuelo (líneas $TLM; la web la abre y la pasa a CSV)
+//       vuelo.json               metadatos y resultados (lo que usa el programa)
+//       sd.csv                   CSV original de la tarjeta SD
 //     resumen_sd.md            resumen de la IA del archivo de la SD
 //     resumen_vivo.md          resumen de la IA del vuelo en vivo
 //     comparacion_sd_vivo.md   tabla SD frente a vivo
@@ -11,15 +13,18 @@
 //     informe.md               todo junto, listo para documentos
 //     adjuntos/                fotos, renders, PDF, CATIA, STEP, STL…
 //
-// El nombre lleva la fecha y la hora de Madrid del despegue y el número de vuelo del día.
-import { mkdir, readFile, writeFile, readdir, rename, rm, cp, stat, unlink } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+// La carpeta del día es la fecha de Madrid del despegue; el vuelo, su número en ese día y la hora (12h44: Windows no admite «:»).
+// Los vuelos guardados con el formato anterior (2026-11-24_1032_vuelo01/, con vivo.tlm) se pasan solos a este al arrancar.
+import { mkdir, readFile, writeFile, readdir, rename, rm, rmdir, cp, stat, unlink } from 'node:fs/promises';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { idValido } from './almacen.mjs';
 import { nombreAdjunto, infoAdjunto, tipoAdjunto } from './adjuntos.mjs';
 import { mdContexto, mdComparacion, mdInforme } from './informe.mjs';
 
 const mal = (s, m) => Object.assign(new Error(m), { status: s });
+const DIA = /^\d{4}-\d{2}-\d{2}$/, VIEJA = /^(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})_vuelo\d+$/;
+const horaH = hhmm => `${hhmm.slice(0, 2)}h${hhmm.slice(2, 4)}`;
 const nombreArchivo = id => id.replace(/[:@+~]/g, c => '%' + c.charCodeAt(0).toString(16));
 
 /** Fecha y hora de Madrid de un instante: {dia:'2026-11-24', hora:'1032'}. */
@@ -42,15 +47,62 @@ export class AlmacenCarpetas {
     await mkdir(this.carpeta, { recursive: true });
     await this._indexar();
     this.migrados = await this._migrar();
+    if (this.porFecha) this.migradosADias = await this._migrarADias();
+  }
+
+  /** Ruta en disco de una carpeta del índice («2026-11-28/vuelo1_12h44» o, en pendientes, el id). */
+  _ruta(rel) { return join(this.carpeta, ...rel.split('/')); }
+  /** Nombre del .tlm de un vuelo: el de su carpeta (vuelo1_12h44.tlm); los de antes, vivo.tlm. */
+  _nombreTlm(rel) { const b = rel.split('/').pop(); return this.porFecha && rel.includes('/') ? b + '.tlm' : 'vivo.tlm'; }
+  _hayTlm(rel) { const d = this._ruta(rel); return existsSync(join(d, this._nombreTlm(rel))) || existsSync(join(d, 'vivo.tlm')); }
+
+  /**
+   * Vuelos con carpeta del formato anterior (2026-11-28_1244_vuelo01/, suelta en «vuelos»): pasan a la carpeta de su
+   * día con el nombre nuevo (2026-11-28/vuelo1_12h44/) y su vivo.tlm pasa a llamarse vuelo1_12h44.tlm. No se borra nada.
+   * Los de un mismo día se numeran por la hora, detrás de los que ya hubiera ese día.
+   */
+  async _migrarADias() {
+    const viejos = [...this.idx].filter(([, rel]) => !rel.includes('/')).map(([id, rel]) => ({ id, rel, m: VIEJA.exec(rel) }));
+    if (!viejos.length) return 0;
+    for (const v of viejos) {
+      if (!v.m) { try { const j = JSON.parse(await readFile(join(this._ruta(v.rel), 'vuelo.json'), 'utf8')); const f = fechaMadrid(new Date(j.vivo?.inicio || j.inicio || j.fechaVuelo || j.savedAt || Date.now())); v.dia = f.dia; v.hora = f.hora; } catch { continue; } }
+      else { v.dia = v.m[1]; v.hora = v.m[2] + v.m[3]; }
+    }
+    viejos.sort((a, b) => `${a.dia}${a.hora}${a.rel}`.localeCompare(`${b.dia}${b.hora}${b.rel}`));
+    let n = 0;
+    for (const v of viejos) {
+      if (!v.dia) continue;
+      const nuevo = this._nombreLibre(v.dia, v.hora);
+      await mkdir(join(this.carpeta, v.dia), { recursive: true });
+      await mover(this._ruta(v.rel), this._ruta(nuevo));
+      const tlmViejo = join(this._ruta(nuevo), 'vivo.tlm');
+      if (existsSync(tlmViejo)) await rename(tlmViejo, join(this._ruta(nuevo), this._nombreTlm(nuevo)));
+      this.idx.set(v.id, nuevo); n++;
+      try { const j = JSON.parse(await readFile(join(this._ruta(nuevo), 'vuelo.json'), 'utf8')); await this._documentos(j, this._ruta(nuevo)); } catch { /* sin vuelo.json legible */ }
+    }
+    return n;
+  }
+
+  /** «2026-11-28/vuelo3_12h44»: el siguiente número libre de ese día. */
+  _nombreLibre(dia, hora) {
+    const enDia = new Set([...this.idx.values()].filter(x => x.startsWith(dia + '/')).map(x => x.split('/')[1]));
+    for (const f of (existsSync(join(this.carpeta, dia)) ? readdirSync(join(this.carpeta, dia)) : [])) enDia.add(f);
+    const usados = [...enDia].map(x => +(/^vuelo(\d+)_/.exec(x) || [])[1]).filter(Number.isFinite);
+    let k = (usados.length ? Math.max(...usados) : 0) + 1, nombre;
+    do { nombre = `vuelo${k}_${horaH(hora)}`; k++; } while (enDia.has(nombre));
+    return `${dia}/${nombre}`;
   }
 
   /** Lee qué carpetas hay. Se llama al arrancar y cada vez que se piden los vuelos, para ver también las carpetas
    *  copiadas a mano (p. ej. un vuelo que se guardó en el portátil porque el Drive no estaba) sin reiniciar el programa. */
   async _indexar() {
     const nuevo = new Map();
+    const meter = async rel => { try { const v = JSON.parse(await readFile(join(this._ruta(rel), 'vuelo.json'), 'utf8')); if (idValido(v.id) && !nuevo.has(v.id)) nuevo.set(v.id, rel); } catch { /* sin vuelo.json */ } };
     for (const e of await readdir(this.carpeta, { withFileTypes: true }).catch(() => [])) {
       if (!e.isDirectory() || e.name.startsWith('_')) continue;
-      try { const v = JSON.parse(await readFile(join(this.carpeta, e.name, 'vuelo.json'), 'utf8')); if (idValido(v.id) && !nuevo.has(v.id)) nuevo.set(v.id, e.name); } catch { /* sin vuelo.json */ }
+      if (this.porFecha && DIA.test(e.name)) {   // carpeta de un día: un vuelo por subcarpeta
+        for (const s of await readdir(join(this.carpeta, e.name), { withFileTypes: true }).catch(() => [])) if (s.isDirectory() && !s.name.startsWith('_')) await meter(`${e.name}/${s.name}`);
+      } else await meter(e.name);
     }
     this.idx = nuevo;
   }
@@ -76,17 +128,14 @@ export class AlmacenCarpetas {
     return n;
   }
 
-  _dir(id) { if (!idValido(id)) throw mal(400, 'id no válido'); const n = this.idx.get(id); return n ? join(this.carpeta, n) : null; }
+  _dir(id) { if (!idValido(id)) throw mal(400, 'id no válido'); const n = this.idx.get(id); return n ? this._ruta(n) : null; }
 
-  /** Nombre de la carpeta nueva: fecha y hora de Madrid del despegue y número de vuelo de ese día. */
+  /** Carpeta nueva: la del día (fecha de Madrid del despegue) y dentro «vueloN_HHhMM». */
   _nombreNuevo(v) {
     if (!this.porFecha) return nombreArchivo(v.id);
     const cuando = new Date(v.vivo?.inicio || v.inicio || v.fechaVuelo || v.savedAt || Date.now());
     const { dia, hora } = fechaMadrid(Number.isFinite(cuando.getTime()) ? cuando : new Date());
-    const usados = new Set([...this.idx.values()]);
-    let n = [...usados].filter(x => x.startsWith(dia + '_')).length + 1, nombre;
-    do { nombre = `${dia}_${hora}_vuelo${String(n).padStart(2, '0')}`; n++; } while (usados.has(nombre) || existsSync(join(this.carpeta, nombre)));
-    return nombre;
+    return this._nombreLibre(dia, hora);
   }
 
   async listar() {
@@ -94,8 +143,8 @@ export class AlmacenCarpetas {
     const out = [];
     for (const [id, n] of this.idx) {
       try {
-        const v = JSON.parse(await readFile(join(this.carpeta, n, 'vuelo.json'), 'utf8'));
-        out.push({ ...v, carpeta: n, tieneCsv: existsSync(join(this.carpeta, n, 'sd.csv')), tieneTlm: existsSync(join(this.carpeta, n, 'vivo.tlm')), nAdjuntos: (await this.listarAdjuntos(id)).length });
+        const v = JSON.parse(await readFile(join(this._ruta(n), 'vuelo.json'), 'utf8'));
+        out.push({ ...v, carpeta: n, tieneCsv: existsSync(join(this._ruta(n), 'sd.csv')), tieneTlm: this._hayTlm(n), nAdjuntos: (await this.listarAdjuntos(id)).length });
       } catch { /* dañado */ }
     }
     return out.sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
@@ -104,7 +153,7 @@ export class AlmacenCarpetas {
   async leer(id) {
     if (idValido(id) && !this.idx.has(id)) await this._indexar();
     const d = this._dir(id); if (!d) return null;
-    try { const v = JSON.parse(await readFile(join(d, 'vuelo.json'), 'utf8')); return { ...v, carpeta: this.idx.get(id), tieneCsv: existsSync(join(d, 'sd.csv')), tieneTlm: existsSync(join(d, 'vivo.tlm')), adjuntos: await this.listarAdjuntos(id) }; }
+    try { const v = JSON.parse(await readFile(join(d, 'vuelo.json'), 'utf8')); return { ...v, carpeta: this.idx.get(id), tieneCsv: existsSync(join(d, 'sd.csv')), tieneTlm: this._hayTlm(this.idx.get(id)), adjuntos: await this.listarAdjuntos(id) }; }
     catch { return null; }
   }
 
@@ -112,7 +161,7 @@ export class AlmacenCarpetas {
   async guardar(r) {
     if (!r || typeof r !== 'object' || !idValido(r.id)) throw mal(400, 'Vuelo sin id válido');
     let d = this._dir(r.id);
-    if (!d) { const n = this._nombreNuevo(r); d = join(this.carpeta, n); await mkdir(d, { recursive: true }); this.idx.set(r.id, n); }
+    if (!d) { const n = this._nombreNuevo(r); d = this._ruta(n); await mkdir(d, { recursive: true }); this.idx.set(r.id, n); }
     const v = { ...r }; for (const k of ['tieneCsv', 'tieneTlm', 'carpeta', 'adjuntos', 'nAdjuntos']) delete v[k];
     await escribir(join(d, 'vuelo.json'), JSON.stringify(v, null, 1));
     await this._documentos(v, d);
@@ -140,7 +189,9 @@ export class AlmacenCarpetas {
   async borrar(id) {
     const d = this._dir(id); if (!d) return false;
     const pap = join(this.carpeta, '_papelera'); await mkdir(pap, { recursive: true });
-    await mover(d, join(pap, `${this.idx.get(id)}__${Date.now()}`));
+    const rel = this.idx.get(id);
+    await mover(d, join(pap, `${rel.replace(/\//g, '_')}__${Date.now()}`));
+    if (rel.includes('/')) { const dia = join(this.carpeta, rel.split('/')[0]); if (!(await readdir(dia).catch(() => ['x'])).length) await rmdir(dia).catch(() => {}); }   // día vacío: fuera
     this.idx.delete(id); return true;
   }
   /** Quitar del todo (para los pendientes que se juntan con su SD). */
@@ -149,8 +200,11 @@ export class AlmacenCarpetas {
   async _archivo(id, f) { const d = this._dir(id); if (!d) throw mal(404, 'No existe ese vuelo'); return join(d, f); }
   async guardarCsv(id, t) { await escribir(await this._archivo(id, 'sd.csv'), t); }
   async leerCsv(id) { const d = this._dir(id); if (!d) return null; return readFile(join(d, 'sd.csv'), 'utf8').catch(() => null); }
-  async guardarTlm(id, t) { await escribir(await this._archivo(id, 'vivo.tlm'), t); }
-  async leerTlm(id) { const d = this._dir(id); if (!d) return null; return readFile(join(d, 'vivo.tlm'), 'utf8').catch(() => null); }
+  async guardarTlm(id, t) { const d = this._dir(id); if (!d) throw mal(404, 'No existe ese vuelo'); await escribir(join(d, this._nombreTlm(this.idx.get(id))), t); }
+  async leerTlm(id) {
+    const d = this._dir(id); if (!d) return null;
+    return (await readFile(join(d, this._nombreTlm(this.idx.get(id))), 'utf8').catch(() => null)) ?? readFile(join(d, 'vivo.tlm'), 'utf8').catch(() => null);
+  }
 
   // ------------------------------------------------------------ adjuntos
   _adj(id, nombre) {

@@ -1,8 +1,9 @@
 // Estación de tierra por USB: lee el puerto serie y reparte las líneas $TLM.
 // La «fuente serie» se inyecta: la real usa el paquete «serialport» y las
 // pruebas usan una falsa.
-import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, readdir, stat } from 'node:fs/promises';
+import { createWriteStream, existsSync, mkdirSync } from 'node:fs';
+import { mkdir, readdir, stat, rename, rmdir, copyFile, unlink } from 'node:fs/promises';
+import { fechaMadrid } from './carpetas.mjs';
 import { join } from 'node:path';
 import { EntradaUSB } from './caja.mjs';
 
@@ -171,17 +172,39 @@ export class GestorSerie {
   }
 }
 
-/** Nombre válido de un archivo de sesión. */
-export const NOMBRE_SESION = /^\d{8}_\d{4}(_\d{1,3})?(_sim)?\.tlm$/;
+/** Nombre válido de una sesión en la API: el nuevo «2026-11-28_sesion_completa_10h52.tlm» o el antiguo «20261128_1052.tlm». */
+export const NOMBRE_SESION = /^(\d{4}-\d{2}-\d{2}_sesion_completa_\d{2}h\d{2}|\d{8}_\d{4})(_\d{1,3})?(_sim)?\.tlm$/;
+const SESION_DIA = /^(\d{4}-\d{2}-\d{2})_(sesion_completa_.+)$/, SESION_VIEJA = /^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})((?:_\d{1,3})?(?:_sim)?)\.tlm$/;
 
 /**
- * Graba cada sesión en vivo en asistente/sesiones/AAAAMMDD_HHMM.tlm.
- * Una sesión nueva empieza si pasan más de 60 s sin datos.
+ * Graba la sesión en vivo entera (también lo de tierra) en la carpeta del día, junto a sus vuelos:
+ * vuelos/2026-11-28/sesion_completa_10h52.tlm (hora de Madrid del primer dato).
+ * Una sesión nueva empieza si pasan más de 60 s sin datos. Las de antes (asistente/sesiones/AAAAMMDD_HHMM.tlm)
+ * se pasan solas a su día al arrancar.
  */
 export class Grabador {
-  /** @param {string} carpeta @param {() => Date} [ahora] */
-  constructor(carpeta, ahora = () => new Date()) { this.carpeta = carpeta; this.ahora = ahora; this.activa = true; this.flujo = null; this.nombre = ''; this.ultima = 0; this.lineas = 0; this.sim = false; }
-  async iniciar() { await mkdir(this.carpeta, { recursive: true }); }
+  /** @param {string} carpeta carpeta de los vuelos @param {() => Date} [ahora] @param {{legado?:string}} [o] carpeta antigua de sesiones */
+  constructor(carpeta, ahora = () => new Date(), o = {}) { this.carpeta = carpeta; this.legado = o.legado || null; this.ahora = ahora; this.activa = true; this.flujo = null; this.nombre = ''; this.ultima = 0; this.lineas = 0; this.sim = false; }
+  async iniciar() {
+    await mkdir(this.carpeta, { recursive: true });
+    this.migradas = 0;
+    if (!this.legado || !existsSync(this.legado)) return;
+    for (const f of await readdir(this.legado).catch(() => [])) {
+      const m = SESION_VIEJA.exec(f); if (!m) continue;
+      const dia = `${m[1]}-${m[2]}-${m[3]}`; await mkdir(join(this.carpeta, dia), { recursive: true });
+      let nombre = `sesion_completa_${m[4]}h${m[5]}${m[6]}.tlm`;
+      for (let i = 2; existsSync(join(this.carpeta, dia, nombre)); i++) nombre = `sesion_completa_${m[4]}h${m[5]}_${i}${m[6]}.tlm`;
+      await moverArchivo(join(this.legado, f), join(this.carpeta, dia, nombre)); this.migradas++;
+    }
+    if (!(await readdir(this.legado).catch(() => [''])).length) await rmdir(this.legado).catch(() => {});   // solo si se ha quedado vacía
+  }
+
+  /** Ruta en disco de una sesión de la API (null si el nombre no vale). */
+  ruta(nombre) {
+    if (!NOMBRE_SESION.test(nombre)) return null;
+    const m = SESION_DIA.exec(nombre);
+    return m ? join(this.carpeta, m[1], m[2]) : this.legado ? join(this.legado, nombre) : null;
+  }
 
   /** @param {string} linea */
   escribir(linea) {
@@ -194,13 +217,13 @@ export class Grabador {
 
   _nueva(t) {
     this.cerrar();
-    const p = n => String(n).padStart(2, '0');
-    const base = `${t.getFullYear()}${p(t.getMonth() + 1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}`;
-    const fin = this.sim ? '_sim.tlm' : '.tlm';
-    let nombre = base + fin;
-    for (let i = 2; existsSync(join(this.carpeta, nombre)); i++) nombre = `${base}_${i}${fin}`;
-    this.nombre = nombre; this.lineas = 0;
-    this.flujo = createWriteStream(join(this.carpeta, nombre), { flags: 'a' });
+    const { dia, hora } = fechaMadrid(t);
+    const base = `sesion_completa_${hora.slice(0, 2)}h${hora.slice(2)}`, fin = this.sim ? '_sim.tlm' : '.tlm';
+    mkdirSync(join(this.carpeta, dia), { recursive: true });
+    let f = base + fin;
+    for (let i = 2; existsSync(join(this.carpeta, dia, f)); i++) f = `${base}_${i}${fin}`;
+    this.nombre = `${dia}_${f}`; this.lineas = 0;
+    this.flujo = createWriteStream(join(this.carpeta, dia, f), { flags: 'a' });
     this.flujo.write(`# UCA&Air · sesión en vivo · ${t.toISOString()}\n`);
     if (this.sim) this.flujo.write('# SIMULACIÓN: datos generados por el simulador del portátil, no son de un vuelo real\n');
   }
@@ -220,11 +243,17 @@ export class Grabador {
 
   async listar() {
     const out = [];
-    for (const f of await readdir(this.carpeta).catch(() => [])) {
-      if (!NOMBRE_SESION.test(f)) continue;
-      const s = await stat(join(this.carpeta, f)).catch(() => null);
-      if (s) out.push({ nombre: f, bytes: s.size, fecha: s.mtime.toISOString(), simulacion: f.endsWith('_sim.tlm') });
+    for (const dia of await readdir(this.carpeta).catch(() => [])) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) continue;
+      for (const f of await readdir(join(this.carpeta, dia)).catch(() => [])) {
+        const nombre = `${dia}_${f}`; if (!NOMBRE_SESION.test(nombre)) continue;
+        const s = await stat(join(this.carpeta, dia, f)).catch(() => null);
+        if (s) out.push({ nombre, archivo: `${dia}/${f}`, bytes: s.size, fecha: s.mtime.toISOString(), simulacion: f.endsWith('_sim.tlm') });
+      }
     }
     return out.sort((a, b) => b.nombre.localeCompare(a.nombre));
   }
 }
+
+/** Mover un archivo, también entre discos (p. ej. del portátil a la unidad de Google Drive). */
+async function moverArchivo(a, b) { try { await rename(a, b); } catch (e) { if (e.code !== 'EXDEV') throw e; await copyFile(a, b); await unlink(a); } }

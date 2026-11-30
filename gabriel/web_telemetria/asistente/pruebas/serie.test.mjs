@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { montar, serieFalsa } from './ayudas.mjs';
+import { montar, serieFalsa, sesionesEn } from './ayudas.mjs';
 import { GestorSerie } from '../lib/serie.mjs';
 
 const esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -26,12 +26,12 @@ test('las líneas $TLM del USB llegan a todos los navegadores y, con la grabaci�
     const T = await abrir(); await esperar(50);
     assert.equal(T.m.filter(x => x.startsWith('$TLM')).length, 5);
     // Archivo de sesión
-    const arch = await readdir(join(s.dir, 'sesiones'));
-    assert.equal(arch.length, 1); assert.match(arch[0], /^\d{8}_\d{4}\.tlm$/);
+    const arch = await sesionesEn(s.dir);
+    assert.equal(arch.length, 1); assert.match(arch[0], /^\d{4}-\d{2}-\d{2}\/sesion_completa_\d{2}h\d{2}\.tlm$/, 'en la carpeta del día: ' + arch[0]);
     const lista = await (await s.pedir('/api/sesiones')).json();
-    assert.equal(lista[0].nombre, arch[0]);
+    assert.equal(lista[0].archivo, arch[0]); assert.equal(lista[0].nombre, arch[0].replace('/', '_'));
     s.a.grabador.cerrar(); await esperar(30);
-    const txt = await (await s.pedir('/api/sesiones/' + arch[0])).text();
+    const txt = await (await s.pedir('/api/sesiones/' + lista[0].nombre)).text();
     assert.equal(txt.split('\n').filter(l => l.startsWith('$TLM')).length, 5);
     // Estado del puerto
     const e = await (await s.pedir('/api/estado')).json();
@@ -46,7 +46,7 @@ test('admin: pausar la grabación y cambiar de puerto', async () => {
     let r = await s.pedir('/api/admin/grabacion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"activa":false}' });
     assert.equal((await r.json()).grabacion.activa, false);
     s.serie.enviar(TLM(1)); await esperar(20);
-    assert.equal((await readdir(join(s.dir, 'sesiones'))).length, 0);
+    assert.equal((await sesionesEn(s.dir)).length, 0);
     r = await s.pedir('/api/admin/serie', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"puerto":"/dev/ttyACM1"}' });
     const e = await r.json();
     assert.equal(e.puerto, '/dev/ttyACM1'); assert.equal(e.modo, 'fijo'); assert.equal(e.conectado, true);

@@ -22,7 +22,7 @@ function cuboSTL(l = 10) {
   return b;
 }
 
-test('nombre de la carpeta: fecha y hora de Madrid del despegue y número de vuelo del día', async () => {
+test('carpetas: una por día y dentro «vueloN_HHhMM» (hora de Madrid del despegue)', async () => {
   assert.deepEqual(fechaMadrid(new Date('2026-11-24T09:32:00Z')), { dia: '2026-11-24', hora: '1032' });
   assert.deepEqual(fechaMadrid(new Date('2026-07-01T22:15:00Z')), { dia: '2026-07-02', hora: '0015' }, 'verano: UTC+2 y cambio de día');
   const s = await montar();
@@ -32,10 +32,15 @@ test('nombre de la carpeta: fecha y hora de Madrid del despegue y número de vue
     await put(s, '/api/vuelos/c', vuelo('c', { fechaVuelo: '2026-11-25T08:00:00Z' }));
     const L = await (await s.pedir('/api/vuelos')).json();
     const c = Object.fromEntries(L.map(v => [v.id, v.carpeta]));
-    assert.deepEqual(c, { a: '2026-11-24_1032_vuelo01', b: '2026-11-24_1205_vuelo02', c: '2026-11-25_0900_vuelo01' });
+    assert.deepEqual(c, { a: '2026-11-24/vuelo1_10h32', b: '2026-11-24/vuelo2_12h05', c: '2026-11-25/vuelo1_09h00' });
     // al volver a guardar, sigue en la misma carpeta
     await put(s, '/api/vuelos/a', vuelo('a', { vivo: { inicio: '2026-11-24T09:32:00Z', m: {} }, notes: 'otra vez' }));
-    assert.equal((await (await s.pedir('/api/vuelos/a')).json()).carpeta, '2026-11-24_1032_vuelo01');
+    assert.equal((await (await s.pedir('/api/vuelos/a')).json()).carpeta, '2026-11-24/vuelo1_10h32');
+    // borrar uno no cambia el número de los demás, y el siguiente del día es el 3
+    await s.pedir('/api/vuelos/a', { method: 'DELETE' });
+    await put(s, '/api/vuelos/d', vuelo('d', { fechaVuelo: '2026-11-24T13:44:00Z' }));
+    assert.equal((await (await s.pedir('/api/vuelos/d')).json()).carpeta, '2026-11-24/vuelo3_14h44');
+    assert.equal((await (await s.pedir('/api/vuelos/b')).json()).carpeta, '2026-11-24/vuelo2_12h05');
   } finally { await s.cerrar(); }
 });
 
@@ -47,9 +52,10 @@ test('la carpeta del vuelo tiene todo junto y legible: json, csv, tlm, resúmene
     await put(s, '/api/vuelos/v1/csv', 't_ms,ax\n0,1\n');
     await s.a.almacen.guardarTlm('v1', '$TLM,1,0,0');
     await put(s, '/api/vuelos/v1/contexto', { contexto: { objetivo: 'Probar el perfil fino', helice: '11×7' }, autor: 'Daniel' });
-    const d = join(s.dir, 'vuelos', '2026-11-24_1032_vuelo01');
+    const d = join(s.dir, 'vuelos', '2026-11-24', 'vuelo1_10h32');
     const f = (await readdir(d)).sort();
-    for (const x of ['comparacion_sd_vivo.md', 'contexto.md', 'informe.md', 'resumen_sd.md', 'resumen_vivo.md', 'sd.csv', 'vivo.tlm', 'vuelo.json']) assert.ok(f.includes(x), x + ' en ' + f);
+    assert.equal(await s.a.almacen.leerTlm('v1'), '$TLM,1,0,0');
+    for (const x of ['comparacion_sd_vivo.md', 'contexto.md', 'informe.md', 'resumen_sd.md', 'resumen_vivo.md', 'sd.csv', 'vuelo1_10h32.tlm', 'vuelo.json']) assert.ok(f.includes(x), x + ' en ' + f);
     const inf = await readFile(join(d, 'informe.md'), 'utf8');
     assert.match(inf, /Resumen SD/); assert.match(inf, /Resumen vivo/); assert.match(inf, /Probar el perfil fino/); assert.match(inf, /\| Altura máxima \(m\) \| 94,90 \| 95,10/);
     assert.match(await readFile(join(d, 'contexto.md'), 'utf8'), /- \*\*Hélice:\*\* 11×7/);
@@ -69,7 +75,7 @@ test('migración: los vuelos del formato anterior pasan a su carpeta sin perder 
   try {
     assert.equal(a.almacen.migrados, 2);
     const L = await a.almacen.listar();
-    assert.deepEqual(L.map(v => v.carpeta).sort(), ['2026-10-01_1200_vuelo01', '2026-10-01_1400_vuelo02']);
+    assert.deepEqual(L.map(v => v.carpeta).sort(), ['2026-10-01/vuelo1_12h00', '2026-10-01/vuelo2_14h00']);
     assert.equal(await a.almacen.leerCsv('viejo1'), 't_ms,ax\n0,1\n');
     assert.equal(await a.almacen.leerTlm('vivo:1'), '$TLM,1,0');
     assert.deepEqual((await readdir(join(dir, 'vuelos', '_migrados'))).sort(), ['viejo1.csv', 'viejo1.json', 'vivo%3a1.json', 'vivo%3a1.tlm']);
@@ -135,7 +141,8 @@ test('contexto: se edita con historial (quién y cuándo) y pasa del pendiente a
     await put(s, '/api/vuelos/sd1', vuelo('sd1', { vivoId: 'vivo1' }));
     const v = await (await s.pedir('/api/vuelos/sd1')).json();
     assert.equal(v.contexto.incidencias, 'Ráfaga en la toma'); assert.deepEqual(v.adjuntos.map(a => a.nombre), ['avion.png']);
-    assert.equal(v.carpeta, '2026-11-24_1100_vuelo01'); assert.equal(v.tieneTlm, true);
+    assert.equal(v.carpeta, '2026-11-24/vuelo1_11h00'); assert.equal(v.tieneTlm, true);
+    assert.ok(existsSync(join(s.dir, 'vuelos', '2026-11-24', 'vuelo1_11h00', 'vuelo1_11h00.tlm')), 'el .tlm del vivo con el nombre del vuelo');
     assert.equal((await s.pedir('/api/pendientes/vivo1')).status, 404);
   } finally { await s.cerrar(); }
 });
@@ -168,4 +175,36 @@ test('una carpeta de vuelo copiada a mano con el programa abierto aparece sin re
     assert.deepEqual(L.map(v => v.id), ['vivo20261128_124450']);
     assert.equal((await (await s.pedir('/api/vuelos/vivo20261128_124450')).json()).name, 'Vuelo en vivo 28/11 12:44');
   } finally { await s.cerrar(); }
+});
+
+test('migración a carpetas por día: los vuelos con carpeta antigua y las sesiones de «sesiones» pasan solos, sin perder nada', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ucaair-dias-'));
+  const vieja = async (n, v, tlm) => { const d = join(dir, 'vuelos', n); await mkdir(join(d, 'adjuntos'), { recursive: true }); await writeFile(join(d, 'vuelo.json'), JSON.stringify(v)); if (tlm) await writeFile(join(d, 'vivo.tlm'), tlm); await writeFile(join(d, 'adjuntos', 'foto.png'), PNG); };
+  await vieja('2026-11-28_1253_vuelo01', vuelo('vivo20261128_125300', { origen: 'vivo', inicio: '2026-11-28T11:53:00Z' }), '$TLM,2,0');
+  await vieja('2026-11-28_1244_vuelo01', vuelo('vivo20261128_124450', { origen: 'vivo', inicio: '2026-11-28T11:44:50Z' }), '$TLM,1,0');
+  await vieja('2026-11-29_1000_vuelo01', vuelo('sd1', { fechaVuelo: '2026-11-29T09:00:00Z' }), null);
+  await mkdir(join(dir, 'ses'), { recursive: true });
+  await writeFile(join(dir, 'ses', '20261128_1052.tlm'), '# sesión\n$TLM,1,0\n'); await writeFile(join(dir, 'ses', '20261128_1052_2_sim.tlm'), '# sim\n');
+  await writeFile(join(dir, 'web.html'), 'x');
+  const a = await crearAsistente({ config: crearConfig({ PUERTO_SERIE: 'no' }), rutas: { web: join(dir, 'web.html'), vuelos: join(dir, 'vuelos'), sesiones: join(dir, 'ses'), datos: join(dir, 'datos') },
+    clientesIA: {}, comprobarInternet: async () => false, obtenerFuenteSerie: async () => ({}), intervaloColaMs: 1e9 });
+  try {
+    assert.equal(a.almacen.migradosADias, 3);
+    const L = Object.fromEntries((await a.almacen.listar()).map(v => [v.id, v.carpeta]));
+    assert.deepEqual(L, { vivo20261128_124450: '2026-11-28/vuelo1_12h44', vivo20261128_125300: '2026-11-28/vuelo2_12h53', sd1: '2026-11-29/vuelo1_10h00' }, 'numerados por la hora dentro de cada día');
+    assert.deepEqual((await readdir(join(dir, 'vuelos', '2026-11-28', 'vuelo1_12h44'))).sort(), ['adjuntos', 'contexto.md', 'informe.md', 'vuelo.json', 'vuelo1_12h44.tlm']);
+    assert.equal(await a.almacen.leerTlm('vivo20261128_125300'), '$TLM,2,0');
+    assert.equal((await a.almacen.listarAdjuntos('vivo20261128_124450')).length, 1, 'los adjuntos se mueven con su vuelo');
+    assert.match(await readFile(join(dir, 'vuelos', '2026-11-28', 'vuelo1_12h44', 'informe.md'), 'utf8'), /2026-11-28\/vuelo1_12h44/);
+    assert.ok(!existsSync(join(dir, 'vuelos', '2026-11-28_1244_vuelo01')), 'ya no queda la carpeta antigua');
+    // sesiones: a la carpeta de su día; la carpeta «sesiones» vacía desaparece
+    assert.deepEqual((await readdir(join(dir, 'vuelos', '2026-11-28'))).filter(f => f.startsWith('sesion')).sort(), ['sesion_completa_10h52.tlm', 'sesion_completa_10h52_2_sim.tlm']);
+    assert.ok(!existsSync(join(dir, 'ses')));
+    assert.deepEqual((await a.grabador.listar()).map(x => x.nombre).sort(), ['2026-11-28_sesion_completa_10h52.tlm', '2026-11-28_sesion_completa_10h52_2_sim.tlm']);
+    assert.equal(readFile && a.grabador.ruta('../x.tlm'), null);
+  } finally { await a.cerrar?.(); }
+  // segundo arranque: no se mueve nada más
+  const b = await crearAsistente({ config: crearConfig({ PUERTO_SERIE: 'no' }), rutas: { web: join(dir, 'web.html'), vuelos: join(dir, 'vuelos'), sesiones: join(dir, 'ses'), datos: join(dir, 'datos') },
+    clientesIA: {}, comprobarInternet: async () => false, obtenerFuenteSerie: async () => ({}), intervaloColaMs: 1e9 });
+  try { assert.equal(b.almacen.migradosADias || 0, 0); assert.equal((await b.almacen.listar()).length, 3); } finally { await b.cerrar?.(); }
 });

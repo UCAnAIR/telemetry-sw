@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { montar, json } from './ayudas.mjs';
+import { montar, json, sesionesEn } from './ayudas.mjs';
 import { EntradaUSB, empaquetar, parsearSEN, crc16, toaMs } from '../lib/caja.mjs';
 import { GestorSerie } from '../lib/serie.mjs';
 import { crearConfig } from '../lib/config.mjs';
@@ -253,7 +253,7 @@ test('API: referencias (solo portátil o PIN, validación, por fila, difundidas)
     assert.equal(pe.marcas.length, 1); assert.equal(pe.referencias.items.alt0.origen, 'auto');
     assert.ok(pe.referencias.items.rumbo_pista && Math.abs(pe.referencias.items.rumbo_pista.valor - 75) < 15, 'rumbo de pista del despegue');
     assert.ok(pe.m.altura_max_m > 60 && pe.m.altura_max_m < 130, `altura máx ${pe.m.altura_max_m}`);
-    const ses = await readdir(join(s.dir, 'sesiones')); const txt = await readFile(join(s.dir, 'sesiones', ses[0]), 'utf8');
+    const ses = await sesionesEn(s.dir); const txt = await readFile(join(s.dir, 'vuelos', ...ses[0].split('/')), 'utf8');
     assert.match(txt, /^# REF \{/m); assert.match(txt, /^# MARCA \{.*Círculo izq\./m);
     ws.close();
   } finally { await s.cerrar(); }

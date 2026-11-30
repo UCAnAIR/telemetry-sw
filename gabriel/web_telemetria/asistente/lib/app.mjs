@@ -31,7 +31,7 @@ import { parsearSEN } from './caja.mjs';
 import { ReferenciasAuto, refsVacias, validarRef, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, alt0De, rumboDespegueCalidad, analizarVuelo, ETIQUETAS_MARCA, EstadoSensores, capacidades, notaSensores, notaEventos, marcarRevisar, quitarRevisar, notaReferencias, filtrarRevisionSensores } from './capacidades.mjs';
 
 const r1 = v => Math.round(v * 10) / 10;
-export const VERSION = '2.6.0';
+export const VERSION = '2.7.0';
 const MB = 1024 * 1024;
 /** Límites de tamaño de las peticiones. */
 export const LIMITES = { json: 2 * MB, contexto: 6 * MB, csv: 20 * MB };
@@ -92,7 +92,7 @@ export async function crearAsistente(o) {
   const { config, rutas } = o;
   const ahora = o.ahora || (() => new Date());
   const ipDe = o.ipDe || (req => req.socket.remoteAddress || '');
-  for (const d of [rutas.vuelos, rutas.sesiones, rutas.datos]) await mkdir(d, { recursive: true });
+  for (const d of [rutas.vuelos, rutas.datos]) await mkdir(d, { recursive: true });
 
   // Una carpeta por vuelo (AAAA-MM-DD_HHMM_vueloNN); los del formato anterior se migran al arrancar.
   const almacen = new AlmacenCarpetas(rutas.vuelos, { aviones: { leer: id => aviones.leer(id) } }); await almacen.iniciar();
@@ -105,7 +105,7 @@ export async function crearAsistente(o) {
   const consumo = new Consumo(consumoArchivo, config.iaTopeDiario, ahora);
   const limite = new LimitePorMinuto(config.iaPorMinuto);
   const ws = new CentroWS();
-  const grabador = new Grabador(rutas.sesiones, ahora); await grabador.iniciar();
+  const grabador = new Grabador(rutas.vuelos, ahora, { legado: rutas.sesiones }); await grabador.iniciar(); // sesiones completas: en la carpeta de cada día
   // Referencias en tierra (altura 0, casa, hora 0…) y marcas del ayudante: sobreviven a un reinicio del portátil.
   const refsArchivo = new ArchivoJSON(join(rutas.datos, 'referencias.json'), refsVacias()); await refsArchivo.cargar();
   if (!refsArchivo.datos || !refsArchivo.datos.items) refsArchivo.datos = refsVacias();
@@ -916,8 +916,9 @@ export async function crearAsistente(o) {
       }
       if (r2 === 'carpeta.zip' && m === 'GET') {
         const v = await almacen.leer(r1); if (!v) throw fallo(404, 'No existe ese vuelo');
-        const z = await zipCarpeta(almacen._dir(r1), v.carpeta);
-        res.writeHead(200, { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${v.carpeta}.zip"`, ...cabecerasCors(req) }); res.end(z); return;
+        const nz = String(v.carpeta).replace(/[\\/]/g, '_');   // «2026-11-28/vuelo1_12h44» → 2026-11-28_vuelo1_12h44.zip
+        const z = await zipCarpeta(almacen._dir(r1), nz);
+        res.writeHead(200, { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${nz}.zip"`, ...cabecerasCors(req) }); res.end(z); return;
       }
       if (r2) throw fallo(404, 'No encontrado');
       if (m === 'GET') { const v = await almacen.leer(r1); if (!v) throw fallo(404, 'No existe ese vuelo'); return json(req, res, 200, v); }
@@ -1164,8 +1165,7 @@ export async function crearAsistente(o) {
     }
     if (r0 === 'sesiones' && m === 'GET') {
       if (!r1) return json(req, res, 200, await grabador.listar());
-      if (!NOMBRE_SESION.test(r1)) throw fallo(400, 'Nombre de sesión no válido');
-      const ruta = join(rutas.sesiones, r1);
+      const ruta = grabador.ruta(r1); if (!ruta) throw fallo(400, 'Nombre de sesión no válido');
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'content-disposition': `attachment; filename="${r1}"`, ...cabecerasCors(req) });
       createReadStream(ruta).on('error', () => res.end()).pipe(res); return;
     }

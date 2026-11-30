@@ -111,12 +111,12 @@ test('la carpeta del vuelo se descarga entera en un ZIP', async () => {
     await put(s, '/api/vuelos/v1', vuelo('v1', { summary: 'hola', fechaVuelo: '2026-11-20T10:00:00Z' }));
     await s.pedir('/api/vuelos/v1/csv', { method: 'PUT', body: 't_ms,ax\n0,1\n' });
     const r = await s.pedir('/api/vuelos/v1/carpeta.zip');
-    assert.equal(r.headers.get('content-type'), 'application/zip'); assert.match(r.headers.get('content-disposition'), /2026-11-20_1100_vuelo01\.zip/);
+    assert.equal(r.headers.get('content-type'), 'application/zip'); assert.match(r.headers.get('content-disposition'), /2026-11-20_vuelo1_11h00\.zip/);
     const z = Buffer.from(await r.arrayBuffer());
     const fin = z.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06])); assert.ok(fin > 0);
     const n = z.readUInt16LE(fin + 10); let p = z.readUInt32LE(fin + 16); const nombres = [];
     for (let i = 0; i < n; i++) { const l = z.readUInt16LE(p + 28); nombres.push(z.toString('utf8', p + 46, p + 46 + l)); p += 46 + l; }
-    assert.deepEqual(nombres.sort(), ['contexto.md', 'informe.md', 'resumen_sd.md', 'sd.csv', 'vuelo.json'].map(f => '2026-11-20_1100_vuelo01/' + f));
+    assert.deepEqual(nombres.sort(), ['contexto.md', 'informe.md', 'resumen_sd.md', 'sd.csv', 'vuelo.json'].map(f => '2026-11-20_vuelo1_11h00/' + f));
   } finally { await s.cerrar(); }
 });
 

@@ -8,6 +8,19 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.7.0 · 30/11/2026 · los vuelos se guardan por días
+- **Una carpeta por día y, dentro, una por vuelo**: `vuelos/2026-11-28/vuelo1_12h44/`, `vuelo2_13h05/`… (hora de
+  Madrid del despegue; «h» porque Windows no admite «:»; los números no se reutilizan al borrar un vuelo). Al día
+  siguiente se crea otra carpeta y se vuelve a empezar por `vuelo1`.
+- **El `.tlm` de cada vuelo lleva su nombre**: `vuelo1_12h44.tlm` (antes `vivo.tlm`). El CSV no se guarda aparte: se
+  saca abriendo el `.tlm` en la web («Abrir sesión .tlm» → «Descargar sesión (CSV)»).
+- **La sesión completa** (si se activa su grabación) va a la carpeta del día: `sesion_completa_10h52.tlm`. Ya no hay
+  carpeta `sesiones/` aparte.
+- **Migración automática al arrancar, sin borrar nada**: las carpetas antiguas `2026-11-28_1244_vuelo01/` pasan a su
+  día, numeradas por la hora, y las sesiones de `sesiones/` a su día como `sesion_completa_HHhMM.tlm`.
+- Borrar un vuelo lo manda a `vuelos/_papelera/`; el ZIP de la carpeta se llama `2026-11-28_vuelo1_12h44.zip`.
+- `LEEME.md` actualizado. Prueba nueva de la migración por días en `pruebas/carpetas.test.mjs` (124/124).
+
 ### 2.6.0 · 30/11/2026 · comparar vuelos en vivo, adjuntos en el chat y elegir modelo
 - **Comparar vuelos en vivo**: la tabla «Comparación» solo tenía filas de la SD y con vuelos en vivo salía todo «—».
   Ahora cada fila acepta la magnitud de la SD o la del vivo (p. ej. despegue de la SD o por GPS), van agrupadas

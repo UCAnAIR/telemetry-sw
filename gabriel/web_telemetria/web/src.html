@@ -641,7 +641,7 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
   <div class="card" id="lc-rc"></div>
   <div class="card" id="lc-link"></div>
   <div class="card" id="lc-bat"></div>
-  <div class="card wide" id="ses-card" hidden><h3>Sesiones grabadas en el portátil</h3><p class="note" style="margin:0 0 6px">El portátil guarda cada sesión en vivo en un archivo <code>.tlm</code>. Se abren con cualquier editor de texto.</p><div id="ses-list"></div></div>
+  <div class="card wide" id="ses-card" hidden><h3>Sesiones completas grabadas</h3><p class="note" style="margin:0 0 6px">Si activas la grabación de la sesión completa (también lo que pasa en tierra), se guarda en la carpeta del día, junto a sus vuelos: <code>vuelos/2026-11-28/sesion_completa_10h52.tlm</code>. Cada vuelo ya guarda su propio <code>.tlm</code> (<code>vuelo1_12h44.tlm</code>) sin hacer nada. Se abren aquí con «Abrir sesión .tlm» y se pasan a CSV con «Descargar sesión (CSV)».</p><div id="ses-list"></div></div>
   <div class="card wide adm" id="adm" hidden>
    <h3>Portátil (solo se ve aquí)</h3>
    <div class="bar"><label class="field"><span>Estación por USB</span><select id="adm-port" class="wide"><option value="auto">Automático</option></select></label><button class="btn" id="adm-use">Usar este puerto</button><button class="btn ghost" id="adm-ref">Buscar puertos</button><button class="btn ghost" id="adm-rec">Grabar sesión suelta</button></div>
@@ -1920,7 +1920,7 @@ async function admRender(){try{const j=await Asis.json('/api/admin/puertos');con
 $('#adm-ref').addEventListener('click',admRender);
 $('#adm-use').addEventListener('click',async()=>{try{admSerie(await Asis.json('/api/admin/serie',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({puerto:$('#adm-port').value})}))}catch(e){$('#adm-st').textContent='No se pudo cambiar el puerto: '+e.message}});
 $('#adm-rec').addEventListener('click',async()=>{try{admSerie(await Asis.json('/api/admin/grabacion',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({activa:!$('#adm-rec').dataset.on})}))}catch(e){}});
-async function sesiones(){try{const L=await Asis.json('/api/sesiones');$('#ses-list').innerHTML=L.length?`<ul style="margin:0;padding-left:18px">${L.slice(0,12).map(s=>`<li><a href="${esc(Asis.base)}/api/sesiones/${encodeURIComponent(s.nombre)}" download="${esc(s.nombre)}">${esc(s.nombre)}</a> <span class="note">${fmt(s.bytes/1024,0)} KB</span></li>`).join('')}</ul>`:'<p class="note" style="margin:0">Todavía no hay sesiones grabadas.</p>'}catch(e){}}
+async function sesiones(){try{const L=await Asis.json('/api/sesiones');$('#ses-list').innerHTML=L.length?`<ul style="margin:0;padding-left:18px">${L.slice(0,12).map(s=>`<li><a href="${esc(Asis.base)}/api/sesiones/${encodeURIComponent(s.nombre)}" download="${esc(s.nombre)}">${esc(s.archivo||s.nombre)}</a> <span class="note">${fmt(s.bytes/1024,0)} KB</span></li>`).join('')}</ul>`:'<p class="note" style="margin:0">Todavía no hay sesiones grabadas.</p>'}catch(e){}}
 
 /* ============================================================
    GUARDADO DE VUELOS: en el asistente (disco del portátil) o en IndexedDB
