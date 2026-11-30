@@ -238,3 +238,30 @@ test('cuenta de Claude: cerrar sesión y entrar con otra (solo desde el portáti
     assert.equal((await s.pedir('/api/cuenta/cerrar', { method: 'POST', headers: { origin: 'https://malo.example' } })).status, 403);
   } finally { await s.cerrar(); }
 });
+
+test('chat con adjuntos (CSV, imagen, STL) y con modelo y esfuerzo elegidos en la web', async () => {
+  // STL binario mínimo: un triángulo de 0..100 mm
+  const stl = Buffer.alloc(84 + 50); stl.writeUInt32LE(1, 80);
+  [0, 0, 1, 0, 0, 0, 100, 0, 0, 0, 100, 0].forEach((v, i) => stl.writeFloatLE(v, 84 + i * 4));
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const csv = Array.from({ length: 1000 }, (_, i) => `${i};${i * 2}`).join('\n');
+  const s = await montarSus([{ pasos: [{ herramienta: 'get_adjunto_chat', entrada: { nombre: 'datos.csv', desde_linea: 990, lineas: 20 } }, { herramienta: 'get_adjunto_chat', entrada: { nombre: 'foto.png' } }, { texto: 'Visto.' }] }]);
+  try {
+    const adjuntos = [{ nombre: 'datos.csv', datos: Buffer.from(csv).toString('base64') }, { nombre: 'foto.png', datos: png.toString('base64') }, { nombre: 'ala.stl', datos: stl.toString('base64') }];
+    const ev = await leerSSE(await s.pedir('/api/ia/chat', json({ mensajes: [{ role: 'user', content: '¿Qué hay en los archivos?' }], adjuntos, modelo: 'opus', esfuerzo: 'high' })));
+    assert.equal(ev.find(e => e.ev === 'fin')?.datos.texto, 'Visto.');
+    assert.equal(ev.find(e => e.ev === 'inicio').datos.modelo, 'opus');
+    const op = s.sdk.llamadas[0].options;
+    assert.equal(op.model, 'opus'); assert.equal(op.effort, 'high');
+    assert.ok(op.allowedTools.includes('mcp__ucaair__get_adjunto_chat'));
+    assert.match(s.sdk.llamadas[0].prompt, /get_adjunto_chat/); assert.match(s.sdk.llamadas[0].prompt, /ala\.stl/); assert.match(s.sdk.llamadas[0].prompt, /"triangulos":1|triangulos/);
+    // modelo o esfuerzo no válidos: se usa lo de siempre y sin «effort»
+    await leerSSE(await s.pedir('/api/ia/chat', json({ mensajes: [{ role: 'user', content: 'x' }], modelo: 'gpt', esfuerzo: 'turbo' })));
+    const op2 = s.sdk.llamadas.at(-1).options; assert.equal(op2.model, 'sonnet'); assert.equal(op2.effort, undefined);
+    // adjuntos no admitidos o demasiados
+    const r1 = await s.pedir('/api/ia/chat', json({ mensajes: [{ role: 'user', content: 'x' }], adjuntos: [{ nombre: 'virus.exe', datos: 'AAAA' }] }));
+    assert.equal(r1.status, 400); assert.match((await r1.json()).error, /no admitido/);
+    const r2 = await s.pedir('/api/ia/chat', json({ mensajes: [{ role: 'user', content: 'x' }], adjuntos: Array.from({ length: 11 }, (_, i) => ({ nombre: `a${i}.txt`, datos: 'aG9sYQ==' })) }));
+    assert.equal(r2.status, 413);
+  } finally { await s.cerrar(); }
+});

@@ -8,6 +8,25 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.6.0 · 30/11/2026 · comparar vuelos en vivo, adjuntos en el chat y elegir modelo
+- **Comparar vuelos en vivo**: la tabla «Comparación» solo tenía filas de la SD y con vuelos en vivo salía todo «—».
+  Ahora cada fila acepta la magnitud de la SD o la del vivo (p. ej. despegue de la SD o por GPS), van agrupadas
+  (General, Despegue, Ascenso y planeo, α y cargas, Viento/batería/radio) y solo salen las que tienen algún dato.
+  Arriba: tipo, fecha, avión, masa y superficie (del avión si el vuelo no las trae). El L/D sin datos del motor va
+  entre paréntesis y lo medido solo con GPS lleva «GPS». La lista de vuelos enseña el despegue GPS.
+- **«Comparación de la IA» en texto**: salía como un JSON de avisos porque la IA imitaba la revisión guardada que le
+  daba `get_vuelo`. `get_vuelo` ya no la devuelve (solo un recuento) y pone al día la nota antigua de sensores no
+  instalados; la petición exige texto y explica cómo tratar falsos despegues; si aun así llega un JSON, la web lo
+  enseña como lista.
+- **Archivos adjuntos en los chats** (Asistente y Post-vuelo, botón 📎): STL, STEP, CSV, JSON, TXT, MD, imágenes y
+  PDF; hasta 10 archivos, 15 MB cada uno y 20 MB en total; las fotos grandes se reducen. La IA los abre con la
+  herramienta nueva `get_adjunto_chat` (texto por tramos de líneas, imágenes y PDF a la vista, medidas del STL).
+- **Elegir modelo y esfuerzo** bajo cada chat (Haiku, Sonnet u Opus; esfuerzo automático, bajo, medio, alto, muy
+  alto o máximo). Se recuerdan en el navegador y valen para el chat, «Resumir» y «Comparar» (también en cola). Con
+  el plan de Claude se pasan al Agent SDK (`model`, `effort`). Cada respuesta dice qué modelo y esfuerzo se usaron.
+- Pruebas nuevas: `pruebas/agente.test.mjs` (chat con adjuntos, modelo y esfuerzo), `pruebas/ia.test.mjs`
+  (`get_adjunto_chat`) y `tests/t10.js` (comparación de vuelos en vivo y chat con adjuntos en el navegador).
+
 ### 2.5.0 · 30/11/2026 · Sin falsos despegues · RSSI del LR02
 - **Falsos despegues con solo GPS**: la altura del GPS deriva (8–15 m con la caja quieta) y se tomaba por despegue. Sin barómetro, ahora hace falta velocidad de vuelo (> 6 m/s, o subir y a la vez ir a > 3 m/s) durante 3 s. Probado con las grabaciones del 28/11: el vuelo real se detecta; la deriva en tierra, no.
 - **No gasta IA en lo que no parece un vuelo**: si al terminar no llega a 7 m/s, 8 m de altura o 15 s en el aire, se guarda como «Posible falso despegue» y la IA **no** lo resume ni lo revisa sola (se puede pedir a mano).

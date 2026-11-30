@@ -130,6 +130,7 @@ export function crearClienteAgente(o = {}) {
           prompt: textoDeMensajes(p.mensajes),
           options: {
             model: p.modelo,
+            ...(p.esfuerzo ? { effort: p.esfuerzo } : {}),  // cuánto piensa Claude (low … max); sin él, lo que decida el modelo
             systemPrompt: SISTEMA,
             tools: [],                                   // ninguna herramienta de Claude Code
             disallowedTools: PROHIBIDAS,

@@ -30,6 +30,7 @@ export const DEFINICIONES = [
   { name: 'get_vuelo', description: 'Todos los resultados guardados de un vuelo por su id (sacado de listar_vuelos), con su resumen de la IA si lo tiene.', input_schema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'get_serie_vivo', description: `Series de un vuelo EN VIVO (origen «vivo») por su id, entre t0 y t1 (s desde el primer paquete guardado, que incluye la carrera de despegue). Telemetría por radio a ~2 Hz, con huecos donde se perdieron paquetes. Como mucho 400 filas. Variables: ${Object.entries(VARIABLES_VIVO).map(([k, v]) => `${k} (${v[1]})`).join('; ')}.`, input_schema: { type: 'object', properties: { id: { type: 'string' }, variables: { type: 'array', items: { type: 'string', enum: Object.keys(VARIABLES_VIVO) } }, t0: { type: 'number' }, t1: { type: 'number' }, paso_s: { type: 'number' } }, required: ['id', 'variables'] } },
   { name: 'listar_adjuntos', description: 'Archivos que el equipo adjuntó a un vuelo (guardado o esperando la SD): fotos del avión, renders, PDF, CATIA, STEP, STL… con lo que se puede leer de cada uno (medidas de la foto, caja envolvente y volumen del STL, piezas y unidades del STEP; de CATIA solo nombre y tamaño).', input_schema: { type: 'object', properties: { id: { type: 'string', description: 'id del vuelo' } }, required: ['id'] } },
+  { name: 'get_adjunto_chat', description: 'Abre un archivo que el usuario ha adjuntado a ESTA conversación (STL, CSV, JSON, TXT, imágenes, PDF…). Las imágenes y los PDF te llegan para que los veas; de un STL, sus medidas (caja envolvente, volumen, triángulos); de un texto (CSV, JSON), su contenido por tramos de líneas.', input_schema: { type: 'object', properties: { nombre: { type: 'string' }, desde_linea: { type: 'number', description: 'Solo texto: primera línea (empieza en 1).' }, lineas: { type: 'number', description: 'Solo texto: cuántas líneas (máx. 1500).' } }, required: ['nombre'] } },
   { name: 'get_adjunto', description: 'Abre un adjunto de un vuelo: las imágenes y los PDF te llegan para que los veas; de los archivos de CAD, lo que se pueda leer. Cita siempre el archivo (y la página o la vista) de donde saques cada medida.', input_schema: { type: 'object', properties: { id: { type: 'string' }, nombre: { type: 'string' } }, required: ['id', 'nombre'] } },
   { name: 'listar_aviones', description: 'Aviones del equipo con sus especificaciones (masa en vacío y al despegue, superficie alar, envergadura, cuerda, alargamiento, carga alar, perfil, motor, hélice, batería, CG).', input_schema: { type: 'object', properties: {} } },
   { name: 'get_avion', description: 'Ficha completa de un avión por su id (el campo «avionId» de un vuelo).', input_schema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
@@ -51,7 +52,23 @@ export const DEFINICIONES = [
  * @param {{contexto?: any, almacen: import('./almacen.mjs').AlmacenVuelos, extraVuelos?: any[]}} o
  * @returns {(nombre:string, entrada:any) => Promise<any>}
  */
-export function crearEjecutor({ contexto, almacen, pendientes = null, aviones = null, motores = null, baterias = null, conocimiento = null, leerStlAvion = null, extraVuelos = [], extraTlm = null }) {
+/** Un archivo listo para la IA: imágenes y PDF como bloques (los ve), el resto con lo que se pueda leer. @param {string} n @param {Buffer} datos */
+function paraIA(n, datos, copiaIA = false) {
+  const t = tipoAdjunto(n);
+  if (t === 'imagen') {
+    if (datos.length > MAX_IMAGEN_IA) return { error: 'La imagen es demasiado grande para enviarla. Súbela de nuevo desde la web (se reduce sola).' };
+    const tipo = copiaIA ? 'image/jpeg' : ({ png: 'image/png', webp: 'image/webp', gif: 'image/gif' }[n.split('.').pop().toLowerCase()] || 'image/jpeg');
+    return { __bloques: [{ type: 'image', source: { type: 'base64', media_type: tipo, data: datos.toString('base64') } }], texto: `Imagen «${n}» adjunta a continuación${(m => (m ? ` (${m.ancho}×${m.alto} px)` : ''))(medidasImagen(datos))}.` };
+  }
+  if (t === 'pdf') {
+    if (datos.length > MAX_PDF_IA) return { error: 'El PDF es demasiado grande (más de 15 MB).' };
+    return { __bloques: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: datos.toString('base64') }, title: n }], texto: `PDF «${n}» adjunto a continuación.` };
+  }
+  if (t === 'texto') return { nombre: n, texto: datos.toString('utf8').slice(0, 20000) };
+  return infoAdjunto(n, datos);
+}
+
+export function crearEjecutor({ contexto, almacen, pendientes = null, aviones = null, motores = null, baterias = null, conocimiento = null, leerStlAvion = null, extraVuelos = [], extraTlm = null, adjuntosChat = null }) {
   const sinVuelo = { error: 'No hay ningún vuelo cargado en esta conversación.' };
   const extra = new Map(extraVuelos.filter(v => v && idValido(v.id)).map(v => [v.id, v]));
   const todos = async () => {
@@ -86,6 +103,18 @@ export function crearEjecutor({ contexto, almacen, pendientes = null, aviones = 
         for (const a of await alm.listarAdjuntos(e.id)) { const d = await alm.leerAdjunto(e.id, a.nombre); out.push(d ? infoAdjunto(a.nombre, d.datos) : a); }
         return out.length ? out : { nota: 'Este vuelo no tiene adjuntos.' };
       }
+      case 'get_adjunto_chat': {
+        const n = nombreAdjunto(e.nombre), datos = n && adjuntosChat ? adjuntosChat.get(n) : null;
+        if (!datos) return { error: adjuntosChat && adjuntosChat.size ? `No hay ningún adjunto «${e.nombre}» en esta conversación. Hay: ${[...adjuntosChat.keys()].join(', ')}.` : 'En esta conversación no hay archivos adjuntos.' };
+        const t = tipoAdjunto(n);
+        if (t === 'texto') {
+          const L = datos.toString('utf8').split(/\r?\n/), ini = Math.max(1, Math.floor(+e.desde_linea || 1)), cuantas = Math.min(1500, Math.max(1, Math.floor(+e.lineas || 400)));
+          let texto = L.slice(ini - 1, ini - 1 + cuantas).join('\n');
+          if (texto.length > 25000) texto = texto.slice(0, 25000) + '…(recortado: pide menos líneas)';
+          return { nombre: n, lineas_totales: L.length, desde_linea: ini, hasta_linea: Math.min(L.length, ini - 1 + cuantas), texto, nota: ini - 1 + cuantas < L.length ? 'Hay más líneas: pide el siguiente tramo con desde_linea.' : undefined };
+        }
+        return paraIA(n, datos);
+      }
       case 'get_adjunto': {
         const n = nombreAdjunto(e.nombre);
         if (!idValido(e.id) || !n) return { error: 'id o nombre no válido' };
@@ -94,17 +123,7 @@ export function crearEjecutor({ contexto, almacen, pendientes = null, aviones = 
         const t = tipoAdjunto(n);
         const d = await alm.leerAdjunto(e.id, n, { paraIA: t === 'imagen' });
         if (!d) return { error: 'No existe ese adjunto' };
-        if (t === 'imagen') {
-          if (d.datos.length > MAX_IMAGEN_IA) return { error: 'La imagen es demasiado grande para enviarla. Súbela de nuevo desde la web (se reduce sola).' };
-          const tipo = d.copiaIA ? 'image/jpeg' : ({ png: 'image/png', webp: 'image/webp', gif: 'image/gif' }[n.split('.').pop().toLowerCase()] || 'image/jpeg');
-          return { __bloques: [{ type: 'image', source: { type: 'base64', media_type: tipo, data: d.datos.toString('base64') } }], texto: `Imagen «${n}» adjunta a continuación${(m => (m ? ` (${m.ancho}×${m.alto} px)` : ''))(medidasImagen(d.datos))}.` };
-        }
-        if (t === 'pdf') {
-          if (d.datos.length > MAX_PDF_IA) return { error: 'El PDF es demasiado grande (más de 15 MB).' };
-          return { __bloques: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: d.datos.toString('base64') }, title: n }], texto: `PDF «${n}» adjunto a continuación.` };
-        }
-        if (t === 'texto') return { nombre: n, texto: d.datos.toString('utf8').slice(0, 20000) };
-        return infoAdjunto(n, d.datos);
+        return paraIA(n, d.datos, d.copiaIA);
       }
       case 'listar_aviones':
         if (!aviones) return [];
@@ -118,7 +137,9 @@ export function crearEjecutor({ contexto, almacen, pendientes = null, aviones = 
         if (!idValido(e.id)) return { error: 'id no válido' };
         const v = extra.get(e.id) || await almacen.leer(e.id) || (pendientes && await pendientes.leer(e.id));
         if (!v) return { error: 'No existe ese vuelo' };
-        const { summary, ...resto } = v;
+        const { summary, revisionIA, revisionMarcas, ...resto } = v;
+        if (revisionIA?.items?.length) resto.revision_guardada = `${revisionIA.items.length} avisos de una revisión anterior (no forman parte de esta tarea)`;
+        if (resto.sensores?.nota) resto.sensores = { ...resto.sensores, nota: String(resto.sensores.nota).replace(/NO había: ([^:]+?): no inventes datos de esos sensores\./, 'NO INSTALADOS en este vuelo (la caja no los lleva montados): $1. Es lo previsto, no un fallo: no lo marques como aviso ni error ni recomiendes revisarlos, y no inventes datos de esos sensores.') };
         if (resto.vivo?.summary) resto.vivo = { ...resto.vivo, summary: String(resto.vivo.summary).slice(0, 1200) };
         return { ...resto, resumen_ia: String(summary || '').slice(0, 1500) };
       }

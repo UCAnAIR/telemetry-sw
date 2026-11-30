@@ -152,3 +152,17 @@ test('si Claude sigue fallando, el resumen de un vuelo guardado pasa solo a la c
     assert.ok(s.a.cola().some(t => t.vueloId === 'v9' && t.estado === 'pendiente'));
   } finally { await s.cerrar(); }
 });
+
+test('get_adjunto_chat: texto por tramos, imagen como bloque, sin adjuntos un aviso claro', async () => {
+  const { crearEjecutor } = await import('../lib/herramientas.mjs');
+  const alm = { listar: async () => [], leer: async () => null };
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const ej = crearEjecutor({ contexto: null, almacen: alm, adjuntosChat: new Map([['d.csv', Buffer.from('a;b\n1;2\n3;4\n5;6')], ['f.png', png]]) });
+  const t = await ej('get_adjunto_chat', { nombre: 'd.csv', desde_linea: 2, lineas: 2 });
+  assert.equal(t.lineas_totales, 4); assert.equal(t.texto, '1;2\n3;4'); assert.match(t.nota, /más líneas/);
+  const i = await ej('get_adjunto_chat', { nombre: 'f.png' });
+  assert.equal(i.__bloques[0].type, 'image'); assert.equal(i.__bloques[0].source.media_type, 'image/png');
+  assert.match((await ej('get_adjunto_chat', { nombre: 'otro.csv' })).error, /Hay: d\.csv, f\.png/);
+  const ej2 = crearEjecutor({ contexto: null, almacen: alm });
+  assert.match((await ej2('get_adjunto_chat', { nombre: 'd.csv' })).error, /no hay archivos adjuntos/);
+});

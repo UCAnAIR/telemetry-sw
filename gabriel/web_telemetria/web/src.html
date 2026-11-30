@@ -286,6 +286,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ai-a .meta{font-size:12px;color:var(--muted);margin:6px 0}
 .ai-a.err{border-color:var(--bad)}
 .sug{display:flex;flex-wrap:wrap;gap:8px}
+.ia-opc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 0;font-size:13px;color:var(--mut)}
+.ia-opc select{min-height:34px;font-size:13px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);color:var(--ink);padding:3px 6px}
+.adj-l{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.adj-l:empty{display:none}
+.adj-c{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;background:var(--panel)}
+.adj-c button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px}
+.ai-u .adj-l{margin:6px 0 0;justify-content:flex-end}.ai-u .adj-c{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;padding-right:10px}
+.btn.clip{min-width:46px;font-size:18px;padding:0 10px}
 .sug button{background:var(--panel);border:1.5px solid var(--line2);border-radius:99px;padding:7px 15px;cursor:pointer;min-height:40px;font-size:var(--fs-s);color:var(--ink2);font-weight:600;transition:transform .15s,border-color .2s,background .2s}
 .sug button:hover:not(:disabled){border-color:var(--o);background:var(--o-soft);transform:translateY(-1px)}
 .sug button:disabled{opacity:.45;cursor:default}
@@ -711,7 +718,8 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
     <div class="ai-head"><p class="note" id="ai-st" style="margin:0"></p><div class="bar" style="margin:0"><button class="btn pri" id="ai-sum">Resumir el vuelo</button><button class="btn ghost" id="ai-clr">Borrar conversación</button></div></div>
     <div class="ai-log" id="ai-log" aria-live="polite"></div>
     <div class="sug" id="ai-sug" aria-label="Preguntas sugeridas"></div>
-    <form class="bar" id="ai-f" style="margin:0"><input id="ai-q" class="aiq" placeholder="Pregunta sobre los datos, p. ej. ¿por qué el despegue no llegó a 20 m?" aria-label="Pregunta para la IA"><button class="btn acc" id="ai-go">Preguntar</button></form>
+    <form class="bar" id="ai-f" style="margin:0"><button type="button" class="btn ghost clip" id="ai-clip" title="Adjuntar archivos (STL, CSV, JSON, imágenes, PDF…)" aria-label="Adjuntar archivos">📎</button><input type="file" id="ai-file" multiple hidden accept=".stl,.step,.stp,.csv,.json,.txt,.md,.png,.jpg,.jpeg,.webp,.gif,.pdf"><input id="ai-q" class="aiq" placeholder="Pregunta sobre los datos, p. ej. ¿por qué el despegue no llegó a 20 m?" aria-label="Pregunta para la IA"><button class="btn acc" id="ai-go">Preguntar</button></form>
+    <div class="adj-l" id="ai-adj"></div><div class="ia-opc" data-iaopc></div>
    </div>
   </details>
   <details class="fold noprint" open><summary>Guardar este vuelo</summary>
@@ -804,7 +812,8 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
    <div class="bar" style="margin:0"><label class="field"><span>Conversaciones guardadas</span><select id="ch-lista" class="wide"><option value="">Conversación nueva</option></select></label><button class="btn ghost" id="ch-nueva">Nueva</button><button class="btn" id="ch-guardar">Guardar conversación</button></div></div>
   <div class="ai-log" id="ch-log" aria-live="polite"></div>
   <div class="sug" id="ch-sug" aria-label="Preguntas sugeridas"></div>
-  <form class="bar" id="ch-f" style="margin:0"><input id="ch-q" class="aiq" placeholder="Pregunta lo que quieras sobre los vuelos, los aviones o el reglamento…" aria-label="Pregunta para el asistente"><button class="btn acc" id="ch-go">Preguntar</button></form>
+  <form class="bar" id="ch-f" style="margin:0"><button type="button" class="btn ghost clip" id="ch-clip" title="Adjuntar archivos (STL, CSV, JSON, imágenes, PDF…)" aria-label="Adjuntar archivos">📎</button><input type="file" id="ch-file" multiple hidden accept=".stl,.step,.stp,.csv,.json,.txt,.md,.png,.jpg,.jpeg,.webp,.gif,.pdf"><input id="ch-q" class="aiq" placeholder="Pregunta lo que quieras sobre los vuelos, los aviones o el reglamento…" aria-label="Pregunta para el asistente"><button class="btn acc" id="ch-go">Preguntar</button></form>
+  <div class="adj-l" id="ch-adj"></div><div class="ia-opc" data-iaopc></div>
  </div>
 </section>
 
@@ -1951,7 +1960,17 @@ function recFrom(A,P,name,notes,summary){const best=A.glides.slice().sort((a,b)=
    alfa_critico_deg:num(A.aCrit),perdidas:A.stallsA.length,alfa_optimo_deg:num(O.aOpt),LD_en_optimo:num(O.ldOpt),alfa_optimo_polar_deg:num(O.aStar),LDmax_polar:num(O.LDmax),CD0:num(O.CD0),k_polar:num(O.k),CLalfa_por_grado:num(O.CLa),alfa0_deg:num(O.a0),tramos_estables:O.n,duracion_vuelo_s:num(A.iTD>0?A.t[A.iTD]-A.t[A.iLO]:NaN),bateria_min_v:num(minF(A.vbat)),...(e=>e?{corriente_max_a:num(e.imax),mah_consumidos:num(e.mah),energia_wh:num(e.wh)}:{})(energiaSD(A)),viento_metodo:A.wind.how},
   ...(A.orig?{lugar:{lat:num(A.orig[0]),lon:num(A.orig[1])}}:{}),...(METEO?{meteo:METEO}:{}),
   glides:A.glides.map(g=>({t0:num(g.t0),dur:num(g.dur),d:num(g.d),ld:num(g.ld),sink:num(g.sink)})),pts:A.pts.map(p=>({a:num(p.a),ld:num(p.ld),CL:num(p.CL),V:num(p.V)}))}}
-const CMP_ROWS=[['dist_despegue_m','Distancia de despegue','m',1],['dist_despegue_sin_viento_m','Despegue sin viento','m',1],['v_aire_despegue_ms','V aire al despegar','m/s',1],['viento_cara_ms','Viento de cara','m/s',1],['CL_despegue','C_L en el despegue','',2],['altura_60s_m','Altura a los 60 s','m',1],['planeo_max_dist_m','Planeo más largo','m',0],['planeo_dist_altura','Planeo (dist./altura)','',1],['alfa_critico_deg','α crítico','°',1],['alfa_optimo_deg','α óptimo','°',1],['LD_en_optimo','L/D en el óptimo','',1],['LDmax_polar','L/D máx (polar)','',1],['CLalfa_por_grado','Pendiente C_Lα','/°',3],['n_max_g','Factor de carga máx.','g',2],['pico_aterrizaje_g','Pico aterrizaje','g',2]];
+/* Filas de la comparación. Cada fila admite varias claves: la primera con valor manda (así un vuelo de la SD y uno
+   en vivo, que guardan nombres distintos, salen en la misma fila). Solo se enseñan las filas con algún dato. */
+const CMP_ROWS=[
+ ['General'],[['duracion_vuelo_s'],'Duración del vuelo','s',0],[['altura_max_m'],'Altura máxima','m',1],[['distancia_recorrida_m'],'Distancia recorrida','m',0],[['v_suelo_max_ms'],'V suelo máxima','m/s',1],
+ ['Despegue'],[['dist_despegue_m','dist_despegue_gps_m'],'Distancia de despegue','m',1],[['dist_despegue_sin_viento_m'],'Despegue sin viento','m',1],[['t_carrera_s'],'Carrera de despegue','s',1],[['v_aire_despegue_ms','v_despegue_aire_ms'],'V aire al despegar','m/s',1],[['viento_cara_ms'],'Viento de cara','m/s',1],[['CL_despegue'],'C_L en el despegue','',2],
+ ['Ascenso y planeo'],[['altura_60s_m'],'Altura a los 60 s','m',1],[['vz_max_ms'],'Subida máxima','m/s',2],[['vz_min_ms'],'Bajada máxima','m/s',2],[['planeo_max_dist_m'],'Planeo más largo','m',0],[['planeo_dist_altura'],'Planeo (dist./altura)','',1],[['LDmax_polar','ld_max'],'L/D máx.','',1],[['v_ld_max_ms'],'V al L/D máx.','m/s',1],[['v_perdida_ms'],'V mínima / pérdida','m/s',1],
+ ['Ángulo de ataque y cargas'],[['alfa_critico_deg'],'α crítico','°',1],[['alfa_optimo_deg'],'α óptimo','°',1],[['LD_en_optimo'],'L/D en el óptimo','',1],[['alfa_medio_deg'],'α medio','°',1],[['alfa_max_deg'],'α máximo','°',1],[['CLalfa_por_grado'],'Pendiente C_Lα','/°',3],[['n_max_g'],'Factor de carga máx.','g',2],[['pico_aterrizaje_g'],'Pico aterrizaje','g',2],
+ ['Viento, batería y radio'],[['viento_ms'],'Viento','m/s',1],[['viento_desde_deg'],'Viento desde','°',0],[['bateria_min_v'],'Batería mínima','V',2],[['corriente_max_a'],'Corriente máxima','A',1],[['mah_consumidos'],'Consumo','mAh',0],[['energia_wh'],'Energía','Wh',1],[['paquetes_perdidos_pct'],'Paquetes perdidos','%',1],[['rssi_medio_dbm'],'RSSI medio','dBm',0]];
+/** L/D de un vuelo en vivo sin datos del motor: no es un planeo seguro (se enseña entre paréntesis). */
+const ldDudoso=r=>{const P=r.analisisVivo&&r.analisisVivo.planeos;return r.origen==='vivo'&&!r.m?.LDmax_polar&&Array.isArray(P)&&P.length>0&&P.every(p=>p.fiable===false||/^automático \(v_z/.test(p.como||''))};
+function valCmp(r,keys){for(const k of keys){const v=r.m?.[k];if(v!=null&&isFinite(v))return{v,k}}return null}
 let SAVED=[],SEL=new Set(),SAVED_ID=null,SAVED_NAME='',SAVED_KIND=''; // vuelo guardado que corresponde al cargado
 const iaBadge=r=>{const s=r.ia&&r.ia.estado;return s==='pendiente'?'<span class="badge warn">Resumen pendiente</span>':s==='listo'||r.summary?'<span class="badge ok">Resumen listo</span>':s==='error'?'<span class="badge bad">Resumen con error</span>':''};
 async function refreshSaved(){try{SAVED=(await Store.list()).sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)));msg('#sv-msg');sincRev()}catch(e){msg('#sv-msg','No se pudieron leer los vuelos guardados. Prueba de nuevo en un momento.');SAVED=[]}
@@ -1961,7 +1980,7 @@ async function refreshSaved(){try{SAVED=(await Store.list()).sort((a,b)=>String(
  const T=$('#sv-t');T.className=SAVED.length?'stack':'';if(!SAVED.length){T.innerHTML=`<tbody><tr><td>${empty(ICON.plane,'Aún no hay vuelos guardados','Analiza un vuelo en «Post-vuelo» y pulsa «Guardar vuelo».')}</td></tr></tbody>`;updCmp();return}
  const f=(r,k,d)=>fmt(r.m?.[k],d);const H=['','Vuelo','Fecha','Despegue (m)','Altura 60 s (m)','Planeo (m)','α crít. (°)','α ópt. (°)','L/D','Viento (m/s)',''];
  const td=(i,v,c='')=>`<td${c?` class="${c}"`:''} data-l="${H[i]}">${v}</td>`;
- T.innerHTML=`<thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${SAVED.map(r=>`<tr data-id="${esc(r.id)}">${td(0,`<input type="checkbox" class="sv-c" aria-label="Seleccionar ${esc(r.name)}" ${SEL.has(r.id)?'checked':''}>`)}${td(1,`<b>${esc(r.name)}</b> ${r.simulado?'<span class="badge warn">Simulación</span> ':''}${r.vivo?'<span class="badge">SD + vivo</span> ':r.origen==='vivo'?'<span class="badge">En vivo</span> ':''}${iaBadge(r)}${r.tieneCsv?' <span class="badge">CSV</span>':''}${r.notes?`<div class="note">${esc(r.notes)}</div>`:''}`)}${td(2,esc(new Date(r.savedAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})))}${td(3,f(r,'dist_despegue_m',1),'n')}${td(4,f(r,'altura_60s_m',1),'n')}${td(5,f(r,'planeo_max_dist_m',0),'n')}${td(6,f(r,'alfa_critico_deg',1),'n')}${td(7,f(r,'alfa_optimo_deg',1),'n')}${td(8,f(r,'LD_en_optimo',1),'n')}${td(9,f(r,'viento_ms',1),'n')}${td(10,`<button class="btn sm sv-v">Ver</button> ${r.tieneCsv||Store.kind==='idb'?'<button class="btn sm sv-o">Reanalizar</button> ':''}<button class="btn sm ghost sv-d">Borrar</button>`)}</tr>`).join('')}</tbody>`;updCmp()}
+ T.innerHTML=`<thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${SAVED.map(r=>`<tr data-id="${esc(r.id)}">${td(0,`<input type="checkbox" class="sv-c" aria-label="Seleccionar ${esc(r.name)}" ${SEL.has(r.id)?'checked':''}>`)}${td(1,`<b>${esc(r.name)}</b> ${r.simulado?'<span class="badge warn">Simulación</span> ':''}${r.vivo?'<span class="badge">SD + vivo</span> ':r.origen==='vivo'?'<span class="badge">En vivo</span> ':''}${iaBadge(r)}${r.tieneCsv?' <span class="badge">CSV</span>':''}${r.notes?`<div class="note">${esc(r.notes)}</div>`:''}`)}${td(2,esc(new Date(r.savedAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})))}${td(3,r.m?.dist_despegue_m!=null?f(r,'dist_despegue_m',1):r.m?.dist_despegue_gps_m!=null?`${f(r,'dist_despegue_gps_m',1)} <small class="muted">GPS</small>`:'—','n')}${td(4,f(r,'altura_60s_m',1),'n')}${td(5,f(r,'planeo_max_dist_m',0),'n')}${td(6,f(r,'alfa_critico_deg',1),'n')}${td(7,f(r,'alfa_optimo_deg',1),'n')}${td(8,f(r,'LD_en_optimo',1),'n')}${td(9,f(r,'viento_ms',1),'n')}${td(10,`<button class="btn sm sv-v">Ver</button> ${r.tieneCsv||Store.kind==='idb'?'<button class="btn sm sv-o">Reanalizar</button> ':''}<button class="btn sm ghost sv-d">Borrar</button>`)}</tr>`).join('')}</tbody>`;updCmp()}
 $('#sv-t').addEventListener('click',async e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,r=SAVED.find(x=>x.id===id);if(!r)return;
  if(e.target.classList.contains('sv-c')){e.target.checked?SEL.add(id):SEL.delete(id);updCmp();return}
  if(e.target.classList.contains('sv-v')){const d=$('#sv-detail');d.hidden=false;d.innerHTML=`<h3>${esc(r.name)}</h3><p class="note">Guardado el ${esc(new Date(r.savedAt).toLocaleString('es-ES'))}, archivo ${esc(r.file||'—')}, masa ${fmt(r.params?.masa_kg,2)} kg, S ${fmt(r.params?.superficie_m2,3)} m²</p>${r.notes?`<p><b>Notas:</b> ${esc(r.notes)}</p>`:''}${r.avionId?`<p><b>Avión:</b> ${esc(avNombre(r.avionId))}</p>`:''}${r.origen==='vivo'?`<p class="note">Vuelo solo con datos en vivo (radio a 2 Hz)${r.sinSD?': se guardó sin SD':''}.</p>`:''}${r.analisisVivo?htmlAnalisis(r.analisisVivo,r):''}${r.summary?`<div class="ai-a">${md(r.summary)}</div>`:r.ia?.estado==='pendiente'?'<p class="muted">Resumen pendiente: el portátil lo hará cuando vuelva internet.</p>':'<p class="muted">Este vuelo se guardó sin resumen de la IA.</p>'}${r.vivo?`<h4>Vuelo en vivo de esta salida</h4><p class="note">${esc(r.vivo.name||'')}: ${dur(r.vivo.m?.duracion_vuelo_s)}, altura máx. ${fmt(r.vivo.m?.altura_max_m,1)} m, ${fmt(r.vivo.m?.paquetes_perdidos_pct,1)} % de paquetes perdidos.</p>${r.vivo.summary?`<div class="ai-a">${md(r.vivo.summary)}</div>`:''}`:''}${Array.isArray(r.comparacionVivo)?`<h4>SD frente a vivo</h4><div class="scroll"><table><thead><tr><th>Magnitud</th><th>SD</th><th>Vivo</th><th>Comentario</th></tr></thead><tbody>${r.comparacionVivo.map(c=>`<tr><td>${esc(c.magnitud)}${c.unidad?` (${esc(c.unidad)})`:''}</td><td class="n">${fmt(c.sd,2)}</td><td class="n">${fmt(c.vivo,2)}</td><td>${esc(c.comentario||'')}</td></tr>`).join('')}</tbody></table></div>`:''}`;if(Store.kind==='asis'){d.insertAdjacentHTML('beforeend',`<h4>Contexto del equipo</h4><div class="ctxres" id="det-ctxres"><p class="note" style="margin:0">Cargando…</p></div><div class="bar" style="margin:10px 0 0"><button class="btn sm" id="det-ctx">Contexto y archivos</button>${r.carpeta?`<span class="note">Carpeta: <code>${esc(r.carpeta)}</code></span>`:''}</div>`);
@@ -1971,8 +1990,17 @@ $('#sv-t').addEventListener('click',async e=>{const tr=e.target.closest('tr[data
  if(e.target.classList.contains('sv-d')){const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{b.dataset.armed='';b.textContent='Borrar'},4000);return}b.disabled=true;try{await Store.del(id);SEL.delete(id);await refreshSaved()}catch(err){msg('#sv-msg','No se pudo borrar: '+esc(err.message||''))}}});
 function updCmp(){const n=SEL.size;$('#cmp-b').disabled=n<2;$('#cmp-ai').disabled=n<2||!AI.ready();$('#cmp-b').textContent=n<2?'Comparar seleccionados (elige 2 o más)':`Comparar ${n} vuelos`}
 function selected(){return SAVED.filter(r=>SEL.has(r.id))}
-$('#cmp-b').addEventListener('click',()=>{const R=selected();const rows=CMP_ROWS.map(([k,l,u,d])=>{const vals=R.map(r=>r.m?.[k]);return`<tr><td>${l}${u?` (${u})`:''}</td>${vals.map(v=>`<td class="n">${fmt(v,d)}</td>`).join('')}</tr>`}).join('');
- $('#cmp-out').innerHTML=`<div class="card" style="margin-top:10px"><h3>Comparación</h3><div class="scroll"><table><thead><tr><th>Magnitud</th>${R.map(r=>`<th>${esc(r.name)}</th>`).join('')}</tr></thead><tbody><tr><td>Masa (kg)</td>${R.map(r=>`<td class="n">${fmt(r.params?.masa_kg,2)}</td>`).join('')}</tr><tr><td>Superficie alar (m²)</td>${R.map(r=>`<td class="n">${fmt(r.params?.superficie_m2,3)}</td>`).join('')}</tr>${rows}</tbody></table></div></div>`});
+$('#cmp-b').addEventListener('click',()=>{const R=selected(),fila=(t,cel)=>`<tr><td>${t}</td>${cel}</tr>`;
+ const av=r=>AVIONES.find(a=>a.id===r.avionId),masa=r=>r.params?.masa_kg??av(r)?.masa_despegue_kg,sup=r=>r.params?.superficie_m2??av(r)?.superficie_m2;
+ const tipo=r=>r.simulado?'Simulación':r.vivo?'SD + vivo':r.origen==='vivo'?'En vivo (radio)':'SD';
+ let html=fila('Tipo',R.map(r=>`<td>${esc(tipo(r))}${r.dudoso?' <span class="badge warn">¿falso despegue?</span>':''}</td>`).join(''))+fila('Fecha',R.map(r=>`<td>${esc(new Date(r.fechaVuelo||r.inicio||r.savedAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}</td>`).join(''))
+  +fila('Avión',R.map(r=>`<td>${r.avionId?esc(avNombre(r.avionId)):'—'}</td>`).join(''))+fila('Masa (kg)',R.map(r=>`<td class="n">${fmt(masa(r),2)}</td>`).join(''))+fila('Superficie alar (m²)',R.map(r=>`<td class="n">${fmt(sup(r),3)}</td>`).join(''));
+ let grupo=null,vacias=0;
+ for(const row of CMP_ROWS){if(row.length===1){grupo=row[0];continue}const[keys,l,u,d]=row,V=R.map(r=>valCmp(r,keys));if(V.every(x=>!x)){vacias++;continue}
+  if(grupo){html+=`<tr><th colspan="${R.length+1}" style="text-align:left;padding-top:14px">${esc(grupo)}</th></tr>`;grupo=null}
+  html+=fila(`${l}${u?` (${u})`:''}`,V.map((x,i)=>{if(!x)return'<td class="n">—</td>';const dud=x.k==='ld_max'&&ldDudoso(R[i]),gps=x.k==='dist_despegue_gps_m',cota=x.k==='v_perdida_ms'&&R[i].origen==='vivo';
+   return`<td class="n"${dud?' title="Sin datos del motor: puede que no fuera un planeo"':gps?' title="Medida solo con el GPS (en vivo)"':cota?' title="Velocidad mínima del vuelo, no una pérdida medida"':''}>${dud?`(${fmt(x.v,d)})`:fmt(x.v,d)}${gps||cota?' <small class="muted">GPS</small>':''}</td>`}).join(''))}
+ $('#cmp-out').innerHTML=`<div class="card" style="margin-top:10px"><h3>Comparación</h3><p class="note" style="margin:0 0 8px">Solo salen las magnitudes que tiene al menos uno de los vuelos${vacias?` (${vacias} sin datos en ninguno)`:''}. Los vuelos en vivo se miden por radio con el GPS: sus cifras son aproximadas. Entre paréntesis, un L/D sin datos del motor.</p><div class="scroll"><table><thead><tr><th>Magnitud</th>${R.map(r=>`<th>${esc(r.name)}</th>`).join('')}</tr></thead><tbody>${html}</tbody></table></div></div>`});
 $('#sv-ref').addEventListener('click',refreshSaved);
 $('#sv-sync').addEventListener('click',async()=>{const b=$('#sv-sync');b.disabled=true;try{const r=await Store.sync();msg('#sv-msg',`Subidos ${r.n} vuelos al portátil${r.avisos?` (${r.avisos} sin el CSV)`:''}.`);refreshSaved()}catch(e){msg('#sv-msg','No se pudo sincronizar: '+esc(e.message||''))}finally{b.disabled=false}});
 $('#sv-exp').addEventListener('click',()=>download(`ucaair_vuelos_${stamp()}.json`,JSON.stringify(SAVED,null,1),'application/json'));
@@ -2018,14 +2046,50 @@ const AI={
  /** Modo suscripción sin IA_COMPARTIDA, desde un dispositivo que no es el portátil: solo se ve lo ya hecho. */
  personal(){const e=Asis.e;return!!(Asis.ok&&e&&e.iaPermitida===false)},
  /** POST con respuesta en streaming (SSE). Devuelve {texto,...} o {pendiente,trabajo}. */
- async post(path,body,onText,onTool){const r=await Asis.req(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ async post(path,body,onText,onTool){if(/^\/api\/ia\/(chat|resumen|comparar)$/.test(path)){const p=prefIA();body={...body,...(p.modelo?{modelo:p.modelo}:{}),...(p.esfuerzo?{esfuerzo:p.esfuerzo}:{})}}
+  const r=await Asis.req(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const ct=r.headers.get('content-type')||'';
   if(!ct.includes('text/event-stream')){let j={};try{j=await r.json()}catch(e){}if(r.status===202)return j;throw{status:r.status,message:j.error||('Error '+r.status),codigo:j.codigo}}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='',fin=null,rev=null;
   for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const blk=buf.slice(0,i);buf=buf.slice(i+2);const ev=(blk.match(/^event: (.*)$/m)||[])[1],dl=(blk.match(/^data: (.*)$/m)||[])[1];let d=null;try{d=dl?JSON.parse(dl):null}catch(e){}
     if(ev==='inicio'&&d)AI.meta=d;if(ev==='texto'&&d){txt+=d.t;onText&&onText(txt)}if(ev==='herramienta'&&d)onTool&&onTool(d.nombre);if(ev==='fin')fin=d;if(ev==='revision')rev=d;if(ev==='error')throw{message:d&&d.mensaje||'error',enCola:!!(d&&d.enCola)}}}
   if(!fin)throw{message:'La respuesta se cortó. Prueba otra vez.'};return rev?{...fin,revision:rev}:fin}};
-const TOOLS={get_resultados:'consultando los resultados',get_serie:'mirando las series del vuelo',get_eventos:'revisando los eventos',listar_vuelos:'buscando vuelos guardados',get_vuelo:'leyendo un vuelo guardado',get_serie_vivo:'mirando la telemetría en vivo',listar_aviones:'repasando los aviones',get_avion:'leyendo la ficha del avión'};
+/* ---------- modelo y esfuerzo de la IA (se recuerdan en este navegador) ---------- */
+const MODELOS_IA=[['','Modelo: el de siempre'],['haiku','Haiku · rápido, gasta poco'],['sonnet','Sonnet · equilibrado'],['opus','Opus · el más capaz, gasta más plan']];
+const ESFUERZOS_IA=[['','Esfuerzo: automático'],['low','Bajo'],['medium','Medio'],['high','Alto'],['xhigh','Muy alto'],['max','Máximo (lento)']];
+function prefIA(){try{const p=JSON.parse(localStorage.getItem('ucaair-ia-pref')||'{}');return{modelo:MODELOS_IA.some(m=>m[0]===p.modelo)?p.modelo:'',esfuerzo:ESFUERZOS_IA.some(m=>m[0]===p.esfuerzo)?p.esfuerzo:''}}catch(e){return{modelo:'',esfuerzo:''}}}
+function pintarPrefIA(){const p=prefIA(),opt=(L,v)=>L.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+ document.querySelectorAll('[data-iaopc]').forEach(d=>{d.innerHTML=`<select data-k="modelo" aria-label="Modelo de Claude" title="Qué modelo de Claude responde">${opt(MODELOS_IA,p.modelo)}</select><select data-k="esfuerzo" aria-label="Esfuerzo" title="Cuánto piensa antes de responder: más esfuerzo, mejor razonado pero más lento y gasta más plan">${opt(ESFUERZOS_IA,p.esfuerzo)}</select><span>Vale para el chat, «Resumir» y «Comparar».</span>`})}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-iaopc] select');if(!s)return;const p=prefIA();p[s.dataset.k]=s.value;try{localStorage.setItem('ucaair-ia-pref',JSON.stringify(p))}catch(_){}pintarPrefIA()});
+const metaIA=r=>`Claude, ${r.modelo||''}${r.esfuerzo?` · esfuerzo ${(ESFUERZOS_IA.find(x=>x[0]===r.esfuerzo)||[])[1]||r.esfuerzo}`.toLowerCase():''}`;
+/* ---------- archivos adjuntos al chat ---------- */
+const ADJ_EXT=/\.(stl|step|stp|csv|json|txt|md|png|jpe?g|webp|gif|pdf)$/i,ADJ_MAX=15*1024*1024,ADJ_TOTAL=20*1024*1024,ADJ_N=10;
+const kB=n=>n>=1048576?fmt(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' kB';
+const aBase64=blob=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>mal(r.error);r.readAsDataURL(blob)});
+const nombreAdj=n=>String(n).normalize('NFC').replace(/[^\p{L}\p{N} _.,()+\-]/gu,'_').replace(/\.{2,}/g,'.').replace(/^[.\s]+/,'').slice(-110)||'archivo';
+/** Prepara archivos para el chat: las fotos grandes se reducen (como en los adjuntos de los vuelos). */
+async function prepararAdj(files,yaHay){const out=[],avisos=[];let total=yaHay.reduce((s,a)=>s+a.bytes,0);
+ for(const f of files){let n=nombreAdj(f.name),blob=f;if(!ADJ_EXT.test(n)){avisos.push(`«${f.name}» no se admite (imágenes, PDF, STL, STEP, CSV, JSON, TXT o MD).`);continue}
+  if(/\.(png|jpe?g|webp)$/i.test(n)&&f.size>1.5*1048576){try{blob=await reducir(f);n=n.replace(/\.\w+$/,'.jpg')}catch(e){}}
+  if(blob.size>ADJ_MAX){avisos.push(`«${f.name}» pasa de 15 MB.`);continue}
+  if(yaHay.length+out.length>=ADJ_N){avisos.push(`Como mucho ${ADJ_N} archivos por conversación.`);break}
+  if(total+blob.size>ADJ_TOTAL){avisos.push('Los adjuntos pasan de 20 MB en total.');break}
+  while(yaHay.concat(out).some(a=>a.nombre===n))n=n.replace(/(\.\w+)$/,'_2$1');
+  out.push({nombre:n,bytes:blob.size,datos:await aBase64(blob)});total+=blob.size}
+ if(avisos.length)toast(avisos.map(esc).join('<br>'));return out}
+const chipsAdj=(L,quitar)=>L.map((a,i)=>`<span class="adj-c" title="${esc(a.nombre)} · ${kB(a.bytes)}">📄 ${esc(a.nombre.length>28?a.nombre.slice(0,25)+'…':a.nombre)}${quitar?` <button type="button" data-i="${i}" aria-label="Quitar ${esc(a.nombre)}">×</button>`:''}</span>`).join('');
+/** Engancha el botón 📎 de un chat. P = {pend:[], conv:Map} (pendientes de enviar y ya enviados en esta conversación). */
+function engancharAdj(pref,P){const pintar=()=>{$(`#${pref}-adj`).innerHTML=chipsAdj(P.pend,true)};
+ $(`#${pref}-clip`).addEventListener('click',()=>$(`#${pref}-file`).click());
+ $(`#${pref}-file`).addEventListener('change',async e=>{const L=[...e.target.files];e.target.value='';P.pend.push(...await prepararAdj(L,[...P.conv.values(),...P.pend]));pintar()});
+ $(`#${pref}-adj`).addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;P.pend.splice(+b.dataset.i,1);pintar()});
+ return pintar}
+/** Mensajes para el servidor: a cada pregunta con adjuntos se le añade su lista (la IA los abre con get_adjunto_chat). */
+const conAdj=m=>m.adj&&m.adj.length?`${m.content}\n\n[Archivos adjuntos con este mensaje: ${m.adj.map(a=>a.nombre).join(', ')}]`:m.content;
+/** Texto de la IA: si llega un JSON de avisos (no debería en una comparación), se enseña como lista legible. */
+function textoIA(t){const s=String(t||'').trim();if(s.startsWith('[')&&s.endsWith(']')){try{const L=JSON.parse(s);if(Array.isArray(L)&&L.every(x=>x&&x.motivo)){const F=L.filter(x=>!/no detect|no lleg|falt/i.test(x.motivo)||!/(imu|bar[oó]metro|br[uú]jula|ina219|microsd|receptor)/i.test(x.motivo));
+  return md(F.map(x=>`- **${x.nivel==='error'?'Error':'Aviso'}${x.clave&&x.clave!=='general'?` (${x.clave})`:''}:** ${x.motivo}${x.sugerencia?` *${x.sugerencia}*`:''}`).join('\n')||'Sin avisos.')}}catch(e){}}return md(s)}
+const TOOLS={get_resultados:'consultando los resultados',get_serie:'mirando las series del vuelo',get_eventos:'revisando los eventos',listar_vuelos:'buscando vuelos guardados',get_vuelo:'leyendo un vuelo guardado',get_serie_vivo:'mirando la telemetría en vivo',listar_aviones:'repasando los aviones',get_avion:'leyendo la ficha del avión',get_adjunto_chat:'abriendo un archivo adjunto'};
 function aiStatus(){const s=$('#ai-st'),e=Asis.e;
  s.innerHTML=!Asis.ok?'La IA funciona desde el portátil del equipo. Arráncalo con <code>npm start</code> en la carpeta <code>asistente</code> (o cambia su dirección en Ajustes).'
   :AI.personal()?esc(MSG_PERSONAL)+' Aquí verás los resúmenes y las revisiones que se hagan allí.'
@@ -2051,26 +2115,29 @@ function ctxFlight(){if(CTX)return CTX;const A=RES,P=params();const r=recFrom(A,
 let CONV=[];
 function md(t){const e=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');const out=[];let ul=false;for(const l of e.split('\n')){const m=l.match(/^\s*[-•]\s+(.*)/);if(m){if(!ul){out.push('<ul>');ul=true}out.push('<li>'+m[1]+'</li>')}else{if(ul){out.push('</ul>');ul=false}if(l.trim())out.push('<p>'+l+'</p>')}}if(ul)out.push('</ul>');return out.join('')}
 const TYPING='<div class="typing" aria-label="Pensando"><i></i><i></i><i></i></div>';
-function drawConv(live,tool){const L=$('#ai-log');L.innerHTML=CONV.map(m=>m.role==='user'?`<div class="ai-u">${esc(m.show||m.content)}</div>`:`<div class="ai-a${m.err?' err':''}">${md(m.content)}${m.meta?`<p class="meta">${esc(m.meta)}</p>`:''}</div>`).join('')+(live!=null?`<div class="ai-a">${live?md(live):TYPING}${tool?`<p class="meta">${esc(tool)}…</p>`:''}</div>`:'');L.scrollTop=L.scrollHeight;
+function drawConv(live,tool){const L=$('#ai-log');L.innerHTML=CONV.map(m=>m.role==='user'?`<div class="ai-u">${esc(m.show||m.content)}${m.adj&&m.adj.length?`<div class="adj-l">${chipsAdj(m.adj)}</div>`:''}</div>`:`<div class="ai-a${m.err?' err':''}">${md(m.content)}${m.meta?`<p class="meta">${esc(m.meta)}</p>`:''}</div>`).join('')+(live!=null?`<div class="ai-a">${live?md(live):TYPING}${tool?`<p class="meta">${esc(tool)}…</p>`:''}</div>`:'');L.scrollTop=L.scrollHeight;
  $('#ai-sug').hidden=CONV.length>0&&live==null&&CONV.length>6}
+const AIADJ={pend:[],conv:new Map()};
 async function aiTurn(q,kind){if(!AI.ready()||!RES||AI.busy)return;AI.busy=true;aiStatus();const show=kind==='sum'?'Resume el vuelo':q; // los mensajes con error o pendientes (y su pregunta) no se mandan al modelo
- CONV.push({role:'user',content:show,kind});drawConv('');let tool='',live='';
+ const adj=kind==='sum'?[]:AIADJ.pend.splice(0);adj.forEach(a=>AIADJ.conv.set(a.nombre,a));pintarAiAdj();
+ CONV.push({role:'user',content:show,kind,adj:adj.map(({nombre,bytes})=>({nombre,bytes}))});drawConv('');let tool='',live='';
  try{let r;const P=params();
   if(kind==='sum'){let vid=SAVED_ID;
    if(!AI.online()){ // sin internet: hay que dejarlo en la cola del vuelo guardado
     if(Store.kind!=='asis')throw{message:'Sin internet y sin asistente: no se puede dejar en cola.'};if(!vid){const s=await saveFlight(true);vid=s.r.id;refreshSaved()}}
    r=await AI.post('/api/ia/resumen',{contexto:ctxFlight(),marca:P.mk,vueloId:Store.kind==='asis'?vid:null,vivoId:pairId()},t=>{live=t;drawConv(live,tool)},n=>{tool=TOOLS[n]||n;drawConv(live,tool)})}
-  else{const mensajes=CONV.filter((m,i)=>!m.err&&!m.pend&&!(m.role==='user'&&CONV[i+1]&&(CONV[i+1].err||CONV[i+1].pend))).map(m=>({role:m.role,content:m.content}));r=await AI.post('/api/ia/chat',{contexto:ctxFlight(),mensajes},t=>{live=t;drawConv(live,tool)},n=>{tool=TOOLS[n]||n;drawConv(live,tool)})}
+  else{const mensajes=CONV.filter((m,i)=>!m.err&&!m.pend&&!(m.role==='user'&&CONV[i+1]&&(CONV[i+1].err||CONV[i+1].pend))).map(m=>({role:m.role,content:conAdj(m)}));r=await AI.post('/api/ia/chat',{contexto:ctxFlight(),mensajes,adjuntos:[...AIADJ.conv.values()].map(({nombre,datos})=>({nombre,datos}))},t=>{live=t;drawConv(live,tool)},n=>{tool=TOOLS[n]||n;drawConv(live,tool)})}
   if(r.pendiente){CONV.push({role:'assistant',content:r.motivo==='limite_plan'?'**Resumen pendiente.** '+(r.mensaje||'')+' Lo verás en «Vuelos guardados».':'**Resumen pendiente.** No hay internet: el vuelo se ha guardado en el portátil y el resumen se hará solo cuando vuelva la conexión. Lo verás en «Vuelos guardados».',kind:'note',pend:true})}
-  else CONV.push({role:'assistant',content:r.texto,kind,meta:`Claude, ${r.modelo}`})}
+  else CONV.push({role:'assistant',content:r.texto,kind,meta:metaIA(r)})}
  catch(e){CONV.push({role:'assistant',content:e.status===401?'Hace falta el PIN del equipo.':(e.message||'No se pudo obtener respuesta.'),err:!e.enCola,pend:!!e.enCola,kind:e.enCola?'note':'err'});if(e.enCola)refreshSaved()}
  finally{AI.busy=false;drawConv();aiStatus()}}
 $('#ai-sum').addEventListener('click',()=>aiTurn('','sum'));
 $('#ai-f').addEventListener('submit',e=>{e.preventDefault();const q=$('#ai-q').value.trim();if(!q||$('#ai-go').disabled)return;$('#ai-q').value='';aiTurn(q,'q')});
-$('#ai-clr').addEventListener('click',()=>{CONV=[];drawConv()});
+$('#ai-clr').addEventListener('click',()=>{CONV=[];AIADJ.conv.clear();AIADJ.pend=[];pintarAiAdj();drawConv()});
+const pintarAiAdj=engancharAdj('ai',AIADJ);
 $('#cmp-ai').addEventListener('click',async()=>{const R=selected();if(R.length<2||!AI.ready())return;const box=$('#cmp-ai-out');box.hidden=false;const H='<h3>Comparación de la IA</h3>';box.innerHTML=H+TYPING;$('#cmp-ai').disabled=true;
- try{const r=await AI.post('/api/ia/comparar',{ids:R.map(r=>r.id),vuelos:R.map(r=>{const c={...r};delete c.tieneCsv;return c})},t=>{box.innerHTML=H+md(t)},n=>{});
-  box.innerHTML=r.pendiente?H+'<p><b>Comparación en cola.</b> No hay internet: el portátil la hará cuando vuelva la conexión. Aparecerá abajo, en «Cola de la IA».</p>':H+md(r.texto)+`<p class="meta">${esc('Claude, '+r.modelo)}</p>`}
+ try{const r=await AI.post('/api/ia/comparar',{ids:R.map(r=>r.id),vuelos:R.map(r=>{const c={...r};delete c.tieneCsv;return c})},t=>{box.innerHTML=H+textoIA(t)},n=>{});
+  box.innerHTML=r.pendiente?H+'<p><b>Comparación en cola.</b> No hay internet: el portátil la hará cuando vuelva la conexión. Aparecerá abajo, en «Cola de la IA».</p>':H+textoIA(r.texto)+`<p class="meta">${esc(metaIA(r))}</p>`}
  catch(e){box.innerHTML=H+'<p class="muted">No se pudo obtener respuesta: '+esc(e.message||'error')+'</p>'}finally{updCmp()}});
 
 
@@ -2426,26 +2493,28 @@ $('#av-del').addEventListener('click',async e=>{const b=e.target;if(b.dataset.ar
 $('#p-av').addEventListener('change',e=>{e.target.dataset.toc='1';const a=AVIONES.find(x=>x.id===e.target.value);CTX=null;if(!a)return;if(a.masa_despegue_kg)$('#p-m').value=a.masa_despegue_kg;if(a.superficie_m2)$('#p-s').value=a.superficie_m2;if(FLIGHT)$('#recalc').click()});
 const avionSel=()=>{const a=AVIONES.find(x=>x.id===$('#p-av').value);return a?{id:a.id,nombre:a.nombre}:null};
 /* ---------- chat del asistente (siempre disponible) ---------- */
-let CH={id:null,msgs:[]},CH_BUSY=false;
+let CH={id:null,msgs:[]},CH_BUSY=false;const CHADJ={pend:[],conv:new Map()};
 const CH_SUG=['¿Qué avión despega en menos distancia?','¿Cómo fue el enlace de radio en el último vuelo en vivo?','Compara los dos últimos vuelos','¿Qué carga alar tiene cada avión?'];
 $('#ch-sug').innerHTML=CH_SUG.map(q=>`<button type="button">${esc(q)}</button>`).join('');
 function chStatus(){const e=Asis.e,on=AI.online()&&!CH_BUSY;
  $('#ch-st').innerHTML=!Asis.ok?'El asistente funciona desde el portátil del equipo. Arráncalo con <code>npm start</code> en la carpeta <code>asistente</code>.':AI.personal()?esc(MSG_PERSONAL)+' Las conversaciones guardadas sí se pueden leer.':e.iaModo==='suscripcion'&&e.cuenta&&SIN_CUENTA.includes(e.cuenta.estado)?'La IA no tiene sesión: en el portátil, ejecuta «Conectar cuenta Claude.bat».':e.planAgotadoHasta?'Se ha agotado el uso de tu plan Pro por ahora; vuelve a probar más tarde.':!AI.online()?'Sin internet: el chat necesita conexión.':`Claude (${esc(e.modelo||'')}). Puede consultar los vuelos guardados, los que esperan la SD y los aviones${RES?', y el vuelo cargado en Post-vuelo':''}.`;
  $('#ch-go').disabled=!on;$('#ch-q').disabled=!AI.online();document.querySelectorAll('#ch-sug button').forEach(b=>b.disabled=!on);$('#ch-guardar').disabled=!Asis.ok||!CH.msgs.some(m=>m.role==='assistant'&&!m.err)}
-function chDraw(live,tool){const L=$('#ch-log');L.innerHTML=CH.msgs.map(m=>m.role==='user'?`<div class="ai-u">${esc(m.content)}</div>`:`<div class="ai-a${m.err?' err':''}">${md(m.content)}</div>`).join('')+(live!=null?`<div class="ai-a">${live?md(live):TYPING}${tool?`<p class="meta">${esc(tool)}…</p>`:''}</div>`:'');
+function chDraw(live,tool){const L=$('#ch-log');L.innerHTML=CH.msgs.map(m=>m.role==='user'?`<div class="ai-u">${esc(m.content)}${m.adj&&m.adj.length?`<div class="adj-l">${chipsAdj(m.adj)}</div>`:''}</div>`:`<div class="ai-a${m.err?' err':''}">${md(m.content)}${m.meta?`<p class="meta">${esc(m.meta)}</p>`:''}</div>`).join('')+(live!=null?`<div class="ai-a">${live?md(live):TYPING}${tool?`<p class="meta">${esc(tool)}…</p>`:''}</div>`:'');
  if(!CH.msgs.length&&live==null)L.innerHTML=empty(ICON.chat,'Pregunta lo que quieras','Por ejemplo, qué avión planea mejor o cómo fue el último vuelo.');L.scrollTop=L.scrollHeight;chStatus()}
-async function chTurn(q){if(!AI.online()||CH_BUSY)return;CH_BUSY=true;CH.msgs.push({role:'user',content:q});let live='',tool='';chDraw('');
- try{const mensajes=CH.msgs.filter((m,i)=>!m.err&&!(m.role==='user'&&CH.msgs[i+1]&&CH.msgs[i+1].err)).map(m=>({role:m.role,content:m.content}));
-  const r=await AI.post('/api/ia/chat',{contexto:RES?ctxFlight():null,mensajes},t=>{live=t;chDraw(live,tool)},n=>{tool=TOOLS[n]||n;chDraw(live,tool)});CH.msgs.push({role:'assistant',content:r.texto})}
+async function chTurn(q){if(!AI.online()||CH_BUSY)return;CH_BUSY=true;const adj=CHADJ.pend.splice(0);adj.forEach(a=>CHADJ.conv.set(a.nombre,a));pintarChAdj();
+ CH.msgs.push({role:'user',content:q,adj:adj.map(({nombre,bytes})=>({nombre,bytes}))});let live='',tool='';chDraw('');
+ try{const mensajes=CH.msgs.filter((m,i)=>!m.err&&!(m.role==='user'&&CH.msgs[i+1]&&CH.msgs[i+1].err)).map(m=>({role:m.role,content:conAdj(m)}));
+  const r=await AI.post('/api/ia/chat',{contexto:RES?ctxFlight():null,mensajes,adjuntos:[...CHADJ.conv.values()].map(({nombre,datos})=>({nombre,datos}))},t=>{live=t;chDraw(live,tool)},n=>{tool=TOOLS[n]||n;chDraw(live,tool)});CH.msgs.push({role:'assistant',content:r.texto,meta:metaIA(r)})}
  catch(e){CH.msgs.push({role:'assistant',content:e.status===401?'Hace falta el PIN del equipo.':(e.message||'No se pudo obtener respuesta.'),err:true})}
  finally{CH_BUSY=false;chDraw()}}
 $('#ch-f').addEventListener('submit',e=>{e.preventDefault();const q=$('#ch-q').value.trim();if(!q||$('#ch-go').disabled)return;$('#ch-q').value='';chTurn(q)});
 $('#ch-sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)chTurn(b.textContent)});
-$('#ch-nueva').addEventListener('click',()=>{CH={id:null,msgs:[]};$('#ch-lista').value='';chDraw()});
+$('#ch-nueva').addEventListener('click',()=>{CH={id:null,msgs:[]};CHADJ.conv.clear();CHADJ.pend=[];pintarChAdj();$('#ch-lista').value='';chDraw()});
+const pintarChAdj=engancharAdj('ch',CHADJ);pintarPrefIA();
 let CHATS=[];
 async function chLista(){if(!Asis.ok)return;try{CHATS=await Asis.json('/api/chats')}catch(e){return}const s=$('#ch-lista'),v=s.value;s.innerHTML='<option value="">Conversación nueva</option>'+CHATS.map(c=>`<option value="${esc(c.id)}">${esc(c.titulo)}</option>`).join('');s.value=CHATS.some(c=>c.id===v)?v:''}
-$('#ch-lista').addEventListener('change',e=>{const c=CHATS.find(x=>x.id===e.target.value);CH=c?{id:c.id,msgs:c.mensajes.map(m=>({...m}))}:{id:null,msgs:[]};chDraw()});
-$('#ch-guardar').addEventListener('click',async()=>{if(!CH.id)CH.id='c'+Date.now().toString(36);try{await Asis.json('/api/chats/'+encodeURIComponent(CH.id),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:CH.id,mensajes:CH.msgs.filter(m=>!m.err)})});await chLista();$('#ch-lista').value=CH.id;toast('Conversación guardada en el portátil.')}catch(e){toast('No se pudo guardar: '+esc(e.message||''))}});
+$('#ch-lista').addEventListener('change',e=>{const c=CHATS.find(x=>x.id===e.target.value);CH=c?{id:c.id,msgs:c.mensajes.map(m=>({...m}))}:{id:null,msgs:[]};CHADJ.conv.clear();pintarChAdj();chDraw()});
+$('#ch-guardar').addEventListener('click',async()=>{if(!CH.id)CH.id='c'+Date.now().toString(36);try{await Asis.json('/api/chats/'+encodeURIComponent(CH.id),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:CH.id,mensajes:CH.msgs.filter(m=>!m.err).map(m=>({role:m.role,content:conAdj(m)}))})});await chLista();$('#ch-lista').value=CH.id;toast('Conversación guardada en el portátil.')}catch(e){toast('No se pudo guardar: '+esc(e.message||''))}});
 /* ---------- ajustes: resumen automático al cargar la SD ---------- */
 
 

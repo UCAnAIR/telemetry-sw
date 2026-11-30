@@ -23,7 +23,7 @@ import { crearMeteo } from './meteo.mjs';
 import { fileURLToPath } from 'node:url';
 import { AlmacenCarpetas } from './carpetas.mjs';
 import { actualizarContexto } from './informe.mjs';
-import { mimeDe, tipoAdjunto, nombreAdjunto, infoSTL } from './adjuntos.mjs';
+import { mimeDe, tipoAdjunto, nombreAdjunto, infoSTL, infoAdjunto } from './adjuntos.mjs';
 import { ProxyTeselas, crearDescargador, PNOA, ESRI } from './teselas.mjs';
 import { DetectorVuelo, parsearTLM, resultadosVivo, EstimadorViento, VientoBrujula, vueloDudoso } from './vivo.mjs';
 import { SimulacionEnVivo, lineaTLM } from './simulador.mjs';
@@ -31,10 +31,38 @@ import { parsearSEN } from './caja.mjs';
 import { ReferenciasAuto, refsVacias, validarRef, fijarRef, deshacerRef, restablecerRef, autoRef, aplicarAuto, alt0De, rumboDespegueCalidad, analizarVuelo, ETIQUETAS_MARCA, EstadoSensores, capacidades, notaSensores, notaEventos, marcarRevisar, quitarRevisar, notaReferencias, filtrarRevisionSensores } from './capacidades.mjs';
 
 const r1 = v => Math.round(v * 10) / 10;
-export const VERSION = '2.5.0';
+export const VERSION = '2.6.0';
 const MB = 1024 * 1024;
 /** Límites de tamaño de las peticiones. */
 export const LIMITES = { json: 2 * MB, contexto: 6 * MB, csv: 20 * MB };
+
+/** Modelos y niveles de esfuerzo que se pueden elegir en la web. */
+export const MODELOS_IA = ['haiku', 'sonnet', 'opus'];
+const MODELO_API = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' };
+export const ESFUERZOS_IA = ['low', 'medium', 'high', 'xhigh', 'max'];
+/** Archivos adjuntos al chat: como mucho 10, 15 MB cada uno y 20 MB en total. */
+export const LIMITES_ADJ_CHAT = { n: 10, uno: 15 * 1024 * 1024, total: 20 * 1024 * 1024 };
+
+/**
+ * Lee los adjuntos del chat que manda la web ([{nombre, datos (base64)}]).
+ * @returns {Map<string, Buffer>}
+ */
+export function leerAdjuntosChat(lista) {
+  const m = new Map(); let total = 0;
+  if (!Array.isArray(lista)) return m;
+  if (lista.length > LIMITES_ADJ_CHAT.n) throw fallo(413, `Como mucho ${LIMITES_ADJ_CHAT.n} archivos por conversación.`);
+  for (const a of lista) {
+    const n = nombreAdjunto(a?.nombre);
+    if (!n) throw fallo(400, `Archivo no admitido: «${String(a?.nombre || '').slice(0, 60)}». Se admiten imágenes, PDF, STL, STEP, CSV, JSON, TXT y MD.`);
+    if (typeof a.datos !== 'string' || !/^[A-Za-z0-9+/=\s]*$/.test(a.datos)) throw fallo(400, `«${n}» no llega bien codificado.`);
+    const b = Buffer.from(a.datos, 'base64');
+    if (!b.length) throw fallo(400, `«${n}» está vacío.`);
+    if (b.length > LIMITES_ADJ_CHAT.uno) throw fallo(413, `«${n}» pasa de 15 MB.`);
+    total += b.length; if (total > LIMITES_ADJ_CHAT.total) throw fallo(413, 'Los adjuntos pasan de 20 MB en total.');
+    m.set(n, b);
+  }
+  return m;
+}
 
 /** Error con código HTTP. */
 const fallo = (status, mensaje, extra = {}) => Object.assign(new Error(mensaje), { status, ...extra });
@@ -191,6 +219,8 @@ export async function crearAsistente(o) {
     return null;
   }
   const modeloDe = () => (suscripcion ? config.iaModelo : config.modelo);
+  /** Modelo pedido desde la web (haiku, sonnet u opus); si no vale, el de los ajustes. Con clave de API se usa el nombre completo. */
+  const modeloPedido = (m, modo) => (MODELOS_IA.includes(m) ? (suscripcion || modo === 'suscripcion' ? m : MODELO_API[m]) : modeloDe(modo));
   const clientes = {};
   async function cliente(modo) { return clientes[modo] ||= await o.clientesIA[modo](); }
 
@@ -436,7 +466,7 @@ export async function crearAsistente(o) {
         t.estado = 'procesando'; avisarCola();
         try {
           const contexto = t.conContexto ? JSON.parse(await leer(rutaCtx(t.id), 'utf8')) : null;
-          const r = await ejecutarIA({ modo: 'claude', tipo: t.tipo, contexto, ids: t.ids, marca: t.marca, vueloId: t.vueloId, vivoId: t.vivoId });
+          const r = await ejecutarIA({ modo: 'claude', tipo: t.tipo, contexto, ids: t.ids, marca: t.marca, vueloId: t.vueloId, vivoId: t.vivoId, modelo: t.modelo, esfuerzo: t.esfuerzo });
           Object.assign(t, { estado: 'listo', texto: r.texto, modelo: r.modelo, terminado: ahora().toISOString() });
           if (t.tipo === 'resumen' && t.vueloId) {
             const pv = await almacen.leer(t.vueloId);
@@ -469,9 +499,9 @@ export async function crearAsistente(o) {
    * Ejecuta una petición de IA (resumen, chat o comparación).
    * @returns {Promise<{texto:string, uso:object, modelo:string, ia:string}>}
    */
-  async function ejecutarIA({ modo, tipo, contexto, ids, vuelos, mensajes, marca, vueloId, vivoId, onTexto, onHerramienta, extraTlm = null }) {
+  async function ejecutarIA({ modo, tipo, contexto, ids, vuelos, mensajes, marca, vueloId, vivoId, onTexto, onHerramienta, extraTlm = null, adjuntosChat = null, modelo: pedido = null, esfuerzo = null }) {
     const cli = await cliente(modo);
-    const modelo = modeloDe(modo);
+    const modelo = modeloPedido(pedido, modo);
     let msgs;
     if (tipo === 'resumen') msgs = [{ role: 'user', content: `Vuelo cargado: «${contexto?.nombre || 'vuelo'}»${contexto?.avion ? ` (avión ${contexto.avion.id} «${contexto.avion.nombre}»)` : ''}${vueloId ? `; está guardado con id ${vueloId}: lee su contexto y sus adjuntos con get_vuelo y listar_adjuntos` : ''}.\n\n${pedirResumen(marca || contexto?.parametros?.marca_m)}${vivoId ? pedirSdVivo(vivoId) : ''}` }];
     else if (tipo === 'resumen_vivo') {
@@ -487,12 +517,15 @@ export async function crearAsistente(o) {
       for (const id of ids || []) { const v = (vuelos || []).find(x => x.id === id) || await leerVuelo(id); if (v) lista.push(v); }
       if (lista.length < 2) throw fallo(400, 'Hacen falta al menos 2 vuelos que existan.');
       msgs = [{ role: 'user', content: pedirComparacion(lista) }];
-    } else msgs = mensajes.map((m, i) => (i === 0 ? { ...m, content: `${NOTA_CHAT}${contexto ? ` Vuelo cargado en la web: «${contexto.nombre}».` : ' Ahora mismo no hay ningún vuelo de la SD cargado en la web.'}\n\n${m.content}` } : m));
+    } else {
+      const adj = adjuntosChat && adjuntosChat.size ? `\n\nEl usuario ha adjuntado a esta conversación estos archivos (ábrelos con get_adjunto_chat antes de contestar sobre ellos; cita el archivo de donde sale cada dato):\n${[...adjuntosChat].map(([n, d]) => `- ${JSON.stringify(infoAdjunto(n, d))}`).join('\n')}` : '';
+      msgs = mensajes.map((m, i) => (i === 0 ? { ...m, content: `${NOTA_CHAT}${contexto ? ` Vuelo cargado en la web: «${contexto.nombre}».` : ' Ahora mismo no hay ningún vuelo de la SD cargado en la web.'}${adj}\n\n${m.content}` } : m));
+    }
     await consumo.apuntarPeticion();
-    const ejecutar = crearEjecutor({ contexto, almacen, pendientes, aviones, motores, baterias, conocimiento, leerStlAvion: id => readFile(rutaStl(id)), extraVuelos: vuelos, extraTlm });
+    const ejecutar = crearEjecutor({ contexto, almacen, pendientes, aviones, motores, baterias, conocimiento, leerStlAvion: id => readFile(rutaStl(id)), extraVuelos: vuelos, extraTlm, adjuntosChat });
     // Modo suscripción: el Agent SDK hace el bucle de herramientas. Modo API: lo hacemos nosotros.
     const r = cli.conversar
-      ? await cli.conversar({ modelo, mensajes: msgs, herramientas: DEFINICIONES, ejecutar, onTexto, onHerramienta, maxVueltas: 10 })
+      ? await cli.conversar({ modelo, esfuerzo, mensajes: msgs, herramientas: DEFINICIONES, ejecutar, onTexto, onHerramienta, maxVueltas: 10 })
       : await conversar({ cliente: cli, modelo, mensajes: msgs, herramientas: DEFINICIONES, ejecutar, onTexto, onHerramienta, esperaBaseMs: o.esperaBaseIAms, extraTlm });
     await consumo.apuntarTokens(modelo, r.uso, tipo);
     if (r.limite) ponerLimitePlan(r.limite);
@@ -504,7 +537,7 @@ export async function crearAsistente(o) {
       rv.items = filtrarRevisionSensores(rv.items, sensRev).items;
       return { ...r, modelo, ia: modo, items: rv.items, aviso: !rv.valido ? 'La IA no devolvió una revisión con el formato esperado: se ha ignorado.' : rv.descartados ? `Se han descartado ${rv.descartados} avisos con formato incorrecto.` : '' };
     }
-    return { ...r, modelo, ia: modo };
+    return { ...r, modelo, esfuerzo, ia: modo };
   }
 
   // ---------------------------------------------------------------- utilidades HTTP
@@ -579,9 +612,11 @@ export async function crearAsistente(o) {
   /** Atiende /api/ia/{resumen,chat,comparar}. */
   async function rutaIA(req, res, tipo) {
     controlIA(req);
-    const b = await leerJSON(req, LIMITES.contexto);
+    const b = await leerJSON(req, tipo === 'chat' ? LIMITES.csv : LIMITES.contexto);
     const contexto = b.contexto && typeof b.contexto === 'object' ? b.contexto : null;
     if (tipo === 'resumen' && !contexto) throw fallo(400, 'Falta el contexto del vuelo.');
+    const adjuntosChat = tipo === 'chat' ? leerAdjuntosChat(b.adjuntos) : new Map();
+    const pref = { modelo: MODELOS_IA.includes(b.modelo) ? b.modelo : null, esfuerzo: ESFUERZOS_IA.includes(b.esfuerzo) ? b.esfuerzo : null };
     if (b.vivoId != null && !idValido(b.vivoId)) throw fallo(400, 'id no válido');
     const vivoId = b.vivoId || null;
     if (tipo === 'chat' && (!Array.isArray(b.mensajes) || !b.mensajes.length)) throw fallo(400, 'Faltan los mensajes.');
@@ -598,15 +633,15 @@ export async function crearAsistente(o) {
       if (!sin.encolable) throw fallo(503, sin.mensaje, { codigo: sin.codigo });
       if (tipo === 'chat') throw fallo(503, sin.codigo === 'limite_plan' ? sin.mensaje + ' El chat no se puede dejar en cola.' : 'Sin internet: el chat necesita conexión. «Resumir» y «Comparar» sí se pueden dejar en cola.', { codigo: sin.codigo });
       if (tipo === 'resumen' && !b.vueloId) throw fallo(409, 'Guarda el vuelo para dejar el resumen en cola.', { codigo: 'guardar_primero' });
-      const t = await encolar(tipo, { vueloId: b.vueloId || null, vivoId, ids, contexto, marca: b.marca, nombres: vuelos.map(v => v.name) });
+      const t = await encolar(tipo, { vueloId: b.vueloId || null, vivoId, ids, contexto, marca: b.marca, nombres: vuelos.map(v => v.name), ...pref });
       return json(req, res, 202, { pendiente: true, motivo: sin.codigo, mensaje: sin.mensaje, trabajo: { ...t, contexto: undefined } });
     }
 
     const enviar = abrirSSE(req, res);
     let cerrado = false; res.on('close', () => { cerrado = true; });
-    enviar('inicio', { ia: modo, modelo: modeloDe(modo) });
+    enviar('inicio', { ia: modo, modelo: modeloPedido(pref.modelo, modo), esfuerzo: pref.esfuerzo });
     try {
-      const r = await ejecutarIA({ modo, tipo, contexto, ids, vuelos, mensajes, marca: b.marca, vivoId, vueloId: b.vueloId || null,
+      const r = await ejecutarIA({ modo, tipo, contexto, ids, vuelos, mensajes, marca: b.marca, vivoId, vueloId: b.vueloId || null, adjuntosChat, ...pref,
         onTexto: t => { if (!cerrado) enviar('texto', { t }); },
         onHerramienta: n => { if (!cerrado) enviar('herramienta', { nombre: n }); } });
       const prevV = tipo === 'resumen' && b.vueloId ? await almacen.leer(b.vueloId) : null;
@@ -614,13 +649,13 @@ export async function crearAsistente(o) {
         await almacen.actualizar(b.vueloId, conHistorial(prevV, { summary: r.texto, ia: { estado: 'listo', fecha: ahora().toISOString(), modelo: r.modelo } }));
         ws.difundirJSON({ tipo: 'vuelos' });
       }
-      enviar('fin', { texto: r.texto, uso: r.uso, modelo: r.modelo, ia: r.ia, vueltas: r.vueltas });
+      enviar('fin', { texto: r.texto, uso: r.uso, modelo: r.modelo, esfuerzo: r.esfuerzo || null, ia: r.ia, vueltas: r.vueltas });
     } catch (e) {
       // Si falla por la red o por saturación, el resumen o la comparación se dejan en cola y se hacen solos después.
       let enCola = false;
       const agotado = e?.codigo === 'limite_plan'; if (agotado) bloquearPlan(e.hasta);
       if (!cerrado && (esPasajero(e) || agotado) && (tipo === 'comparar' || (tipo === 'resumen' && b.vueloId && await almacen.leer(b.vueloId)))) {
-        try { await encolar(tipo, { vueloId: b.vueloId || null, vivoId, ids, contexto, marca: b.marca, nombres: vuelos.map(v => v.name) }); enCola = true; if (!agotado) red.cuando = 0; } catch { /* */ }
+        try { await encolar(tipo, { vueloId: b.vueloId || null, vivoId, ids, contexto, marca: b.marca, nombres: vuelos.map(v => v.name), ...pref }); enCola = true; if (!agotado) red.cuando = 0; } catch { /* */ }
       }
       enviar('error', { mensaje: agotado ? MENSAJES.limite_plan + (enCola ? ' Queda en «Cola de la IA».' : '') : enCola ? 'Claude no ha respondido (conexión o servidores saturados). Lo he dejado en «Cola de la IA»: se hará solo en cuanto se pueda.' : mensajeError(e), enCola, codigo: e?.codigo || null });
     }
