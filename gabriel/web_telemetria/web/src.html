@@ -501,6 +501,90 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
  *{animation:none!important;transition:none!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ---------- modo competición: una sola pantalla, como el cuadro de mandos de un coche ---------- */
+body.modo-comp nav[role=tablist],body.modo-comp #uso,body.modo-comp .marca-agua{display:none}
+body.modo-comp main>.view{display:none!important}
+body.modo-comp main>#v-comp{display:block!important}
+#v-comp{display:none}
+body.modo-comp .lat-sec:not(.comp-ok){display:none}
+body:not(.modo-comp) .solo-comp{display:none!important}
+.modo-sel{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.modo-sel button{border:0;background:none;padding:9px 10px;border-radius:999px;font:700 14px var(--f-ui);color:var(--muted);cursor:pointer}
+.modo-sel button[aria-pressed=true]{background:#D27210;color:#fff}
+.comp-chip{background:#D27210!important;color:#fff!important;border-color:#D27210!important;font-weight:700;letter-spacing:.04em}
+.cp-fs{border:1px solid var(--line);border-radius:var(--r1);padding:6px 10px 8px;margin:8px 0 0}
+.cp-fs legend{font-weight:700;font-size:13px;padding:0 4px}
+.cp-fs .field{margin-top:4px}.cp-fs input[type=number]{width:6.5em}
+.cp-fila{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end}
+.cp-prueba{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#v-comp{--ok:#1E9E5A;--amb:#E39B00;--mal:#D7263D}
+.cp-aviso{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid var(--amb);background:color-mix(in srgb,var(--amb) 12%,var(--panel));border-radius:var(--r2);padding:8px 14px;margin:0 0 10px;font-weight:600}
+.cp-aviso.mal{border-color:var(--mal);background:color-mix(in srgb,var(--mal) 12%,var(--panel))}
+.cp{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:12px;align-items:start}
+.cp-main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"alt vz crono fase" "gs va aoa desp" "mapa mapa hz bat" "mapa mapa casa link";gap:10px}
+.cp-bv{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.cp-t{--c:var(--muted);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-left:7px solid var(--c);border-radius:var(--r2);padding:7px 12px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 11%,var(--panel)),var(--panel) 78%);display:flex;flex-direction:column;gap:3px;min-width:0;transition:border-color .5s,background .5s}
+.cp-t .l{font-size:13px;color:var(--muted);font-weight:700}
+.cp-t .v{font:700 clamp(24px,2.6vw,38px)/1.05 var(--f-disp);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap;transition:color .5s}
+.cp-t .v small{font-size:.46em;color:var(--muted);font-weight:600;margin-left:3px}
+.cp-t .s{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.35}
+.cp-t .s b{color:var(--ink)}
+.cp-t.neutro{--c:#006486}
+.cp-t.sinsensor{--c:var(--line)}.cp-t.sinsensor .v{color:var(--muted);opacity:.55}
+.cp-t.rojo{animation:cp-late 1s ease-in-out infinite}
+@keyframes cp-late{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--mal) 45%,transparent)}}
+.cp-alt .v{font-size:clamp(42px,5vw,66px)}.cp-alt .v .de{font-size:.42em;color:var(--muted);margin-left:6px}
+.cp-fase .v{font-size:clamp(22px,2.4vw,34px);white-space:normal}
+.cp-fase.planeo{--c:#6A4C93}
+.cp-fases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.cp-fases button{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:var(--r2);padding:10px 8px;font:700 clamp(14px,1.4vw,17px) var(--f-ui);cursor:pointer;min-height:48px}
+.cp-fases button[aria-pressed=true]{background:#D27210;border-color:#D27210;color:#fff}
+.cp-aterr{margin-top:6px;align-self:stretch;font-weight:700;min-height:40px}.cp-aterr:disabled{opacity:.45;filter:grayscale(1);cursor:not-allowed}.cp-aterr[aria-pressed=true]{background:#006486;color:#fff;border-color:#006486}
+.cp-hz{align-items:center}.cp-hz canvas{width:100%;max-width:min(132px,15vh);aspect-ratio:1;border-radius:50%}
+.cp-bat-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.cp-pila{width:48px;height:88px;border:3px solid var(--c);border-radius:8px;position:relative;margin-top:8px;background:var(--panel)}
+.cp-pila::before{content:"";position:absolute;left:50%;top:-10px;width:20px;height:7px;margin-left:-10px;background:var(--c);border-radius:3px 3px 0 0}
+.cp-pila i{position:absolute;left:3px;right:3px;bottom:3px;border-radius:4px;background:var(--c);transition:height .6s,background .5s}
+.cp-pila b{position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--f-disp);color:var(--ink);text-shadow:0 0 3px var(--panel)}
+.cp-bv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.cp-bv div{min-width:0}.cp-bv span{display:block;font-size:12px;color:var(--muted)}
+.cp-bv b{font:700 clamp(17px,1.7vw,24px) var(--f-disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp-bv b.na{color:var(--muted);opacity:.55}
+.cp-casa svg{width:84px;height:84px;align-self:center}
+.cp-link ul{list-style:none;margin:2px 0 0;padding:0;font-size:13px;display:grid;gap:2px}
+.cp-link li{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.cp-link li b{font-weight:700}
+.cp-mapa{grid-area:mapa;margin:0}.track.cp-mapa .ch-box{height:min(28vh,240px)}.cp-mapa .ch-hint{display:none}
+.cp-barra{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);padding:6px 2px;position:sticky;top:12px;height:calc(100vh - 150px);min-height:360px;max-height:820px}
+.cp-barra svg{width:100%;height:100%;display:block;overflow:visible}
+@media(max-width:1000px){.cp-main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"alt alt" "vz crono" "fase desp" "gs va" "aoa hz" "bat bat" "casa link" "mapa mapa"}.cp{grid-template-columns:minmax(0,1fr) 92px}}
+@media(max-width:600px){.cp{grid-template-columns:minmax(0,1fr) 66px;gap:8px}.cp-main{gap:8px}.cp-bv{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-t{padding:6px 9px 8px}.cp-link li{flex-wrap:wrap}}
+/* en ordenador y tableta apaisada: todo el cuadro de mandos cabe en la ventana, sin desplazarse (los recuadros encogen con la altura) */
+@media(min-width:1001px) and (min-height:560px){
+ body.modo-comp main{padding:8px max(1vw,10px) 8px;max-width:none}
+ body.modo-comp main>#v-comp{display:flex!important;flex-direction:column;height:calc(100dvh - var(--cab,130px) - 16px)}
+ .cp-fases{margin:0 0 8px;flex:none}.cp-fases button{min-height:0;padding:6px 8px}
+ .cp-aviso{margin:0 0 8px;padding:5px 12px;flex:none}
+ .cp{flex:1 1 auto;min-height:0;align-items:stretch;gap:10px}
+ .cp-main{grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.2fr);gap:8px;min-height:0}
+ .cp-t{overflow:hidden;padding:5px 12px 6px;min-height:0;gap:1px}
+ .cp-t .l{font-size:clamp(11px,1.4vh,13px)}
+ .cp-t .v{font-size:clamp(18px,min(3.6vh,2.6vw),40px)}
+ .cp-alt .v{font-size:clamp(26px,min(6vh,3.4vw),64px)}
+ .cp-fase .v{font-size:clamp(16px,min(3.2vh,2.3vw),34px)}
+ .cp-t .s,.cp-link ul{font-size:clamp(10.5px,1.35vh,13px)}.cp-link ul{gap:0}
+ .cp-bv b{font-size:clamp(14px,min(2.3vh,1.7vw),24px)}.cp-bv span{font-size:clamp(10px,1.25vh,12px)}
+ .cp-hz canvas{flex:1 1 0;min-height:0;height:auto;width:auto;max-width:100%;max-height:170px;aspect-ratio:1}
+ .cp-pila{height:min(9vh,88px);width:min(5vh,48px);margin-top:6px}.cp-pila b{font-size:clamp(10px,1.5vh,15px);white-space:nowrap;letter-spacing:-.02em}
+ .cp-casa svg{width:auto;height:min(9vh,84px);flex:0 1 auto;min-height:0}
+ .cp-aterr{min-height:30px;margin-top:auto;padding:4px 8px}
+ .track.cp-mapa{display:flex;flex-direction:column;min-height:0;padding:6px 10px}
+ .track.cp-mapa .ch-head{margin-bottom:2px}
+ .track.cp-mapa .ch-box{flex:1 1 auto;height:auto;min-height:0}
+ .cp-barra{position:static;height:auto;min-height:0;max-height:none}
+ .track.cp-mapa .ch-box{overflow:hidden}.track.cp-mapa .tk-ctl{flex-direction:row;gap:4px;top:6px;right:6px}.track.cp-mapa .tk-ctl .icon{width:32px;height:32px;font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.cp-t.rojo{animation:none;box-shadow:0 0 0 3px var(--mal)}}
 </style>
 </head>
 <body>
@@ -513,6 +597,7 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
  <div class="hbar">
   <div class="brand"><svg viewBox="0 0 172 95" role="img" aria-label="UCA&amp;Air"><use href="#logo"/></svg><span><b>Gabriel</b> · Telemetría de vuelo<br>Área de Electrónica</span></div>
   <div class="chips" aria-live="polite">
+   <span class="chip comp-chip" id="chip-comp" hidden title="La web está en modo competición: se cambia en el menú ☰">COMPETICIÓN</span>
    <span class="chip" id="chip-link" title="Estado del enlace con el avión"><i class="dot" id="st-dot"></i><span id="st-txt">Sin conexión</span></span>
    <span class="chip" id="chip-sens" role="button" tabindex="0" title="Sensores de la caja: pulsa para ver cuáles hay y cómo van"><i class="dot" id="sens-dot"></i><span id="sens-txt">Sensores: —</span></span>
    <span class="chip" id="chip-ref" role="button" tabindex="0" title="Referencias en tierra (altura 0, casa…): pulsa para verlas o fijarlas"><i class="dot" id="ref-dot"></i><span id="ref-txt">Referencias: sin fijar</span></span>
@@ -540,6 +625,41 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
 <div class="velo" id="velo" hidden></div>
 <aside class="lateral" id="menu-p" role="dialog" aria-modal="true" aria-labelledby="menu-t" hidden>
  <div class="lat-cab"><h2 id="menu-t" class="sin-franja">Menú</h2><button class="icon" id="menu-x" aria-label="Cerrar el menú">✕</button></div>
+ <section class="lat-sec comp-ok"><h3>Modo de la web</h3>
+  <div class="modo-sel" role="group" aria-label="Modo de la web"><button type="button" data-modo="analisis" aria-pressed="true">Análisis</button><button type="button" data-modo="comp" aria-pressed="false">Competición</button></div>
+  <p class="note" id="modo-n" style="margin:6px 0 0">Análisis: todas las pestañas. Competición: una sola pantalla para el que acompaña al piloto.</p>
+ </section>
+ <section class="lat-sec comp-ok solo-comp" id="m-comp"><h3>Competición</h3>
+  <div class="lat-lista"><button class="btn sm acc" id="cp-cero">Poner la altura a 0 ahora</button><button class="btn sm" id="cp-dl">Descargar los datos del vuelo (ZIP)</button><button class="btn sm ghost" id="cp-crono-r">Reiniciar el cronómetro de 60 s</button><button class="btn sm ghost" id="cp-sim">Probar con el simulador</button></div>
+  <p class="note" id="cp-cero-n" style="margin:6px 0 0"></p>
+  <label class="field" style="margin-top:6px"><span>Avión (de su ficha salen la batería y el ángulo ideal)</span><select id="cp-av" class="wide"><option value="">Sin avión</option></select></label>
+  <label class="field" style="margin-top:6px"><span>Distancia de despegue declarada en la ficha</span><select id="cp-decl" class="wide"><option value="">Sin declarar</option><option value="20">20 m (×1,25)</option><option value="40">40 m (×1,125)</option><option value="60">60 m (×1)</option></select></label>
+  <fieldset class="cp-fs"><legend>Límite de altura</legend>
+   <label class="switch"><input type="checkbox" role="switch" id="cp-limmar"><span aria-hidden="true"></span>Escribir el límite respecto al nivel del mar</label>
+   <div class="cp-fila"><label class="field"><span id="cp-lim-l">Límite sobre el suelo (m)</span><input id="cp-lim" type="number" step="1" min="1" max="9000"></label>
+   <label class="field"><span>Altitud del campo sobre el mar (m)</span><input id="cp-elev" type="number" step="0.1" min="-500" max="5000" placeholder="del GPS"></label></div>
+   <p class="note" id="cp-lim-otro" style="margin:4px 0 0"></p>
+   <label class="switch"><input type="checkbox" role="switch" id="cp-barmar"><span aria-hidden="true"></span>Barra de la derecha respecto al nivel del mar</label>
+   <div class="cp-fila"><label class="field"><span>Ámbar a (m del límite)</span><input id="cp-amb" type="number" step="1" min="1" max="200"></label><label class="field"><span>Rojo a (m del límite)</span><input id="cp-rojo" type="number" step="1" min="0" max="200"></label></div>
+  </fieldset>
+  <fieldset class="cp-fs"><legend>Suelo de 10 m (planeo que puntúa y pilones)</legend>
+   <div class="cp-fila"><label class="field"><span>Suelo (m)</span><input id="cp-pls" type="number" step="1" min="0" max="500"></label><label class="field"><span>Ámbar a (m por encima)</span><input id="cp-pla" type="number" step="1" min="1" max="200"></label><label class="field"><span>Rojo a (m por encima)</span><input id="cp-plr" type="number" step="1" min="0" max="200"></label></div>
+  </fieldset>
+  <fieldset class="cp-fs"><legend>Zonas en el mapa</legend>
+   <div class="cp-prueba"><button type="button" class="btn sm" id="cp-z-area">Dibujar el área de vuelo</button><button type="button" class="btn sm" id="cp-z-pro">Dibujar la zona prohibida</button><button type="button" class="btn sm ghost" id="cp-z-del">Borrar las zonas</button></div>
+   <p class="note" id="cp-z-n" style="margin:4px 0 0"></p>
+   <div class="cp-fila"><label class="field"><span>Ámbar a (m del borde)</span><input id="cp-zamb" type="number" step="1" min="1" max="500"></label><label class="field"><span>Rojo a (m del borde)</span><input id="cp-zrojo" type="number" step="1" min="0" max="500"></label></div>
+  </fieldset>
+  <fieldset class="cp-fs"><legend>Ángulo de ataque</legend>
+   <div class="cp-fila"><label class="field"><span>Ideal si la ficha no lo tiene (°)</span><input id="cp-aid" type="number" step="0.1" min="-10" max="25"></label><label class="field"><span>Ámbar a ± (°)</span><input id="cp-aamb" type="number" step="0.5" min="0.5" max="15"></label><label class="field"><span>Rojo a ± (°)</span><input id="cp-arojo" type="number" step="0.5" min="0.5" max="20"></label></div>
+   <p class="note" id="cp-aid-n" style="margin:4px 0 0"></p>
+  </fieldset>
+  <fieldset class="cp-fs"><legend>Avisos con pitidos</legend>
+   <label class="switch"><input type="checkbox" role="switch" id="cp-bip"><span aria-hidden="true"></span>Pitar al entrar en ámbar y sin parar en rojo</label>
+   <p class="note" style="margin:4px 0 0">Cada aviso suena distinto. Pulsa para escucharlos:</p>
+   <div class="cp-prueba" id="cp-prueba"></div>
+  </fieldset>
+ </section>
  <section class="lat-sec destacada">
   <button class="btn acc grande" id="m-forzar">Forzar análisis con IA</button>
   <button class="btn sm" id="m-refs" style="margin-top:8px">Fijar referencias en tierra</button>
@@ -585,7 +705,7 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
   <p class="note" style="margin:0 0 6px">Cómo se calcula cada magnitud, de qué sensor sale y cuánto se puede fiar uno de ella.</p>
   <button class="btn sm" id="m-form">Cómo se calcula cada cosa</button>
  </section>
- <section class="lat-sec"><h3>Ajustes</h3>
+ <section class="lat-sec comp-ok"><h3>Ajustes</h3>
   <div class="lat-lista"><button class="btn sm" id="cfg">Dirección del portátil y PIN</button><button class="btn sm ghost" id="m-tema">Cambiar a modo noche</button><button class="btn sm ghost" id="m-inv">Invitar a compañeros (QR)</button></div>
  </section>
 </aside>
@@ -651,6 +771,30 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
    <p class="note" id="adm-ia" style="margin:4px 0 0"></p>
    <p class="note" id="adm-geo" style="margin:4px 0 0"></p>
   </div>
+ </div>
+</section>
+
+<!-- ======================= COMPETICIÓN ======================= -->
+<section class="view" id="v-comp" aria-label="Modo competición">
+ <div class="cp-fases" role="group" aria-label="Fase de la ronda"><button type="button" data-fase="1" aria-pressed="true"><b>1</b> · Despegue y planeo</button><button type="button" data-fase="pit" aria-pressed="false">Pitstop</button><button type="button" data-fase="2" aria-pressed="false"><b>2</b> · Despegue y pilones</button></div>
+ <div class="cp-aviso" id="cp-aviso" role="status" hidden></div>
+ <div class="cp">
+  <div class="cp-main">
+   <div class="cp-t cp-alt" id="cp-alt" style="grid-area:alt"><div class="l" id="cp-alt-l">Altura sobre el suelo / límite</div><div class="v" id="cp-alt-v">—</div><div class="s" id="cp-alt-s"></div></div>
+   <div class="cp-t" id="cp-vz" style="grid-area:vz"><div class="l">Variómetro</div><div class="v">—</div><div class="s"></div></div>
+   <div class="cp-t" id="cp-crono" style="grid-area:crono"><div class="l">Ascenso · objetivo <b id="cp-obj">81 m</b> a los 60 s</div><div class="v">—</div><div class="s"></div></div>
+   <div class="cp-t cp-fase" id="cp-fase" style="grid-area:fase"><div class="l">Fase</div><div class="v">—</div><div class="s"></div><button type="button" class="btn cp-aterr" id="cp-aterr" disabled aria-pressed="false">Aterrizando</button></div>
+   <div class="cp-t neutro" id="cp-gs" style="grid-area:gs"><div class="l">Velocidad absoluta (GPS)</div><div class="v">—</div><div class="s"></div></div>
+   <div class="cp-t neutro" id="cp-va" style="grid-area:va"><div class="l">Velocidad respecto al aire</div><div class="v">—</div><div class="s"></div></div>
+   <div class="cp-t" id="cp-desp" style="grid-area:desp"><div class="l">Carrera de despegue / declarada</div><div class="v">—</div><div class="s"></div></div>
+   <div class="cp-t" id="cp-aoa" style="grid-area:aoa"><div class="l">Ángulo de ataque / ideal</div><div class="v">—</div><div class="s"></div></div>
+   <div class="cp-t neutro cp-hz" id="cp-hzt" style="grid-area:hz"><div class="l">Actitud y factor de carga</div><canvas id="cp-hz" width="170" height="170" role="img" aria-label="Horizonte artificial del modo competición"></canvas><div class="s" id="cp-hz-s"></div></div>
+   <div class="cp-t" id="cp-bat" style="grid-area:bat"><div class="l">Batería de vuelo</div><div class="cp-bat-in"><div class="cp-pila" aria-hidden="true"><i></i><b>—</b></div><div class="cp-bv" id="cp-bv"></div></div><div class="s"></div></div>
+   <div class="card track cp-mapa" id="cp-trk"></div>
+   <div class="cp-t neutro cp-casa" id="cp-casa" style="grid-area:casa"><div class="l">Hacia el despegue</div><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><text y="-34" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">morro</text><g id="cp-flecha"><path d="M0-36 13-8H5v38H-5V-8h-8z" fill="var(--c)"/></g></svg><div class="v" style="text-align:center">—</div><div class="s"></div></div>
+   <div class="cp-t cp-link" id="cp-link" style="grid-area:link"><div class="l">Enlace de telemetría</div><ul></ul><div class="s"></div></div>
+  </div>
+  <div class="cp-barra" id="cp-barra" role="img" aria-label="Barra de altura hasta el límite"></div>
  </div>
 </section>
 
@@ -779,6 +923,7 @@ td .dif{font-weight:700}td .dif.ok{color:var(--ok)}td .dif.warn{color:var(--o-in
    <label class="field"><span>Hélice: paso (pulgadas)</span><input name="helice_paso_in" type="number" step="0.1" min="1" max="30"></label>
    <label class="field"><span>Batería (texto libre)</span><input name="bateria" maxlength="120" placeholder="3S 2200 mAh"></label>
    <label class="field"><span>Centro de gravedad</span><input name="cg" maxlength="120" placeholder="30 % de la cuerda"></label>
+   <label class="field" title="Lo usa el modo competición para pintar el ángulo de ataque en verde, ámbar o rojo"><span>Ángulo de ataque ideal (°)</span><input name="alfa_ideal_deg" type="number" step="0.1" min="-10" max="25" placeholder="el de máximo L/D"></label>
   </div>
   <label class="field" style="margin-top:8px"><span>Notas</span><textarea name="notas" rows="2" maxlength="2000" class="aiq" style="width:100%"></textarea></label>
   <p class="note" id="av-calc" style="margin:8px 0"></p>
@@ -1041,7 +1186,7 @@ const REDUCIR=matchMedia('(prefers-reduced-motion: reduce)').matches;
 new ResizeObserver(()=>document.documentElement.style.setProperty('--cab',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
 const PUNTOS='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="13" cy="8" r="1.6" fill="currentColor"/></svg>';
 let FLIGHT=null,RES=null; // vuelo cargado y resultados del análisis
-function setTheme(t){document.documentElement.dataset.theme=t;$('#theme').innerHTML=t==='dark'?SUN:MOON;$('#theme').title=t==='dark'?'Cambiar a fondo blanco':'Cambiar a fondo negro';store.set('ucaair-theme',t);charts.forEach(c=>c.draw());try{drawHz(live.last?.pitch,live.last?.roll)}catch(e){}}
+function setTheme(t){document.documentElement.dataset.theme=t;$('#theme').innerHTML=t==='dark'?SUN:MOON;$('#theme').title=t==='dark'?'Cambiar a fondo blanco':'Cambiar a fondo negro';store.set('ucaair-theme',t);charts.forEach(c=>c.draw());try{drawHz(live.last?.pitch,live.last?.roll)}catch(e){}try{compPintar()}catch(e){}}
 setTheme(store.get('ucaair-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 $('#theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 
@@ -1285,6 +1430,7 @@ class Track{
   function dibRejilla(){const st=niceTicks(0,W/v.k*mu,6).step;g.strokeStyle=cssv('--grid');g.lineWidth=1;g.beginPath();const su=st/mu;for(let x=Math.floor((v.cx-W/2/v.k)/su)*su;x<v.cx+W/2/v.k;x+=su){g.moveTo(Math.round(X(x))+.5,0);g.lineTo(Math.round(X(x))+.5,H)}for(let y=Math.floor((v.cy-H/2/v.k)/su)*su;y<v.cy+H/2/v.k;y+=su){g.moveTo(0,Math.round(Y(y))+.5);g.lineTo(W,Math.round(Y(y))+.5)}g.stroke()}
   const st=niceTicks(0,W/v.k*mu,6).step;
   const txt=(t,x,y,al='left',font='600 12px system-ui,sans-serif')=>{g.font=font;g.textAlign=al;g.textBaseline='middle';g.lineWidth=3.5;g.strokeStyle=halo;g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=ink;g.fillText(t,x,y)};
+  if(this.capas)this.capas(g,X,Y);
   // 4) trayectoria por fases
   const M=this._mundo();
   for(const s of M){if(s.p.length<2)continue;g.lineJoin='round';if(oscuro){g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=5;g.beginPath();s.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()}g.strokeStyle=cssv(s.c);g.lineWidth=2.4;g.beginPath();s.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()}
@@ -1302,7 +1448,7 @@ class Track{
   const bar=st/mu*v.k;g.fillStyle=ink;g.fillRect(10,H-14,bar,3);txt(`${fmt(st,0)} m`,10,H-24);
   txt('N ↑',10,H-46,'left','700 13px system-ui,sans-serif');
   if(oscuro&&bg==='sat'){const at=(Asis.e?.mapa?.atribucion)||'PNOA cedido por © Instituto Geográfico Nacional';g.font='11px system-ui,sans-serif';const tw=g.measureText(at).width;g.fillStyle='rgba(255,255,255,.8)';g.fillRect(W-tw-12,H-18,tw+12,18);g.fillStyle='#10313B';g.textAlign='right';g.textBaseline='middle';g.fillText(at,W-6,H-9)}
-  this.nota.hidden=!falta&&!MAPA.pick;this.nota.textContent=MAPA.pick?'Toca el punto del mapa que corresponde.':falta}
+  this.nota.hidden=!falta&&!MAPA.pick;this.nota.textContent=MAPA.pick?(MAPA.pickTxt||'Toca el punto del mapa que corresponde.'):falta}
 }
 
 /* ---------- fases ---------- */
@@ -1390,7 +1536,7 @@ const KP=[
  {k:'vbat',l:'Tensión',u:'V',d:2,bat:1},{k:'ibat',l:'Corriente',u:'A',d:1,bat:1},{k:'pw',l:'Potencia',u:'W',d:0,bat:1},{k:'mah',l:'Consumido',u:'mAh',d:0,bat:1},
  {k:'vcel',l:'Tensión por celda',u:'V',d:2,bat:1},{k:'pct',l:'Carga restante (estim.)',u:'%',d:0,bat:1},{k:'aut',l:'Autonomía (estim.)',u:'min',d:1,bat:1},
  {k:'pitch',l:'Cabeceo',u:'°',d:0},{k:'roll',l:'Alabeo',u:'°',d:0},{k:'nz',l:'Factor de carga',u:'g',d:2},{k:'thr',l:'Acelerador',u:'%',d:0},
- {k:'dist',l:'Distancia a casa',u:'m',d:0},{k:'sats',l:'Satélites (precisión)',d:0,f:(x,v)=>x==null||!isFinite(x)?'—':`${fmt(x,0)}<small>${isFinite(v.hacc)?' ±'+fmt(v.hacc,1)+' m':''}</small>`},{k:'vpil',l:'Pilas de la electrónica',u:'V',d:2},{k:'rssi',l:'Señal (RSSI)',u:'dBm',d:0},{k:'snr',l:'Relación señal/ruido',u:'dB',d:1},{k:'loss',l:'Paquetes perdidos',u:'%',d:1},{k:'age',l:'Último paquete',u:'s',d:1}];
+ {k:'dist',l:'Distancia a casa',u:'m',d:0},{k:'carrera',l:'Carrera de despegue',f:(x,v)=>{const C=v.carrera;if(!C)return'—';const d=C.estado==='hecha'?C.dLo:C.d;return`${fmt(d,1)}<small> m${C.estado==='rodando'?' · rodando':C.estado==='hecha'?' · ±'+C.prec+' m':C.estado==='abortada'?' · interrumpida':''}</small>`}},{k:'sats',l:'Satélites (precisión)',d:0,f:(x,v)=>x==null||!isFinite(x)?'—':`${fmt(x,0)}<small>${isFinite(v.hacc)?' ±'+fmt(v.hacc,1)+' m':''}</small>`},{k:'vpil',l:'Pilas de la electrónica',u:'V',d:2},{k:'rssi',l:'Señal (RSSI)',u:'dBm',d:0},{k:'snr',l:'Relación señal/ruido',u:'dB',d:1},{k:'loss',l:'Paquetes perdidos',u:'%',d:1},{k:'age',l:'Último paquete',u:'s',d:1}];
 $('#gauges').innerHTML=KP.filter(p=>p.big).map(p=>`<div class="g${p.k==='phase'?' ph':''}" id="k-${p.k}" data-vivo="${p.k}" style="--sw:var(${p.c||'--o'})">${p.k!=='phase'?`<button class="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones de ${p.l}">${PUNTOS}</button>`:''}<div class="l">${p.l}</div><div class="v">—</div>${p.sub?`<div class="s" id="k-${p.k}-s"></div>`:''}</div>`).join('');
 $('#bat-tiles').innerHTML=KP.filter(p=>p.bat).map(p=>`<div class="kpi" id="k-${p.k}" data-vivo="${p.k}"><button class="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones de ${p.l}">${PUNTOS}</button><div class="l">${p.l}</div><div class="v">—</div><div class="s" id="k-${p.k}-s"></div></div>`).join('');
 $('#kpis').innerHTML=KP.filter(p=>!p.big&&!p.bat).map(p=>`<div class="kpi" id="k-${p.k}" data-vivo="${p.k}"><button class="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones de ${p.l}">${PUNTOS}</button><div class="l">${p.l}</div><div class="v">—</div></div>`).join('');
@@ -1406,7 +1552,7 @@ function pintarCapacidades(){const hay=live.pk.length>=3,T=SENS.todos(performanc
  for(const[k,c]of Object.entries(LC))marca(c.el,capDe(CAP_LC[k],T))}
 const ICON_W='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/></svg>';
 /* horizonte artificial: el cielo y la tierra giran con el alabeo y se desplazan con el cabeceo */
-function drawHz(p,r){const cv=$('#hz');const W=cv.clientWidth;if(!W)return;const dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)){cv.width=cv.height=Math.round(W*dpr)}
+function drawHz(p,r,cv=$('#hz'),leer=true){const W=cv.clientWidth;if(!W)return;const dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)){cv.width=cv.height=Math.round(W*dpr)}
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const c=W/2,R=W/2,ok=isFinite(p)&&isFinite(r)&&p!=null&&r!=null;if(!ok){p=0;r=0}
  const Ri=R*.8,k=Ri/32,claro=document.documentElement.dataset.theme!=='dark';
  const T=claro?{c0:'#3E9AD6',c1:'#BFE4F8',t0:'#C98A4B',t1:'#7C4D24',lin:'#FFFFFF',mar:'#FFFFFF',sombra:'rgba(10,40,60,.35)',bisel0:'#FFFFFF',bisel1:'#D5E3EA',escala:'#18404E',txt:'#18404E'}
@@ -1440,7 +1586,7 @@ function drawHz(p,r){const cv=$('#hz');const W=cv.clientWidth;if(!W)return;const
  /* aros */
  g.lineWidth=1;g.strokeStyle=claro?'rgba(24,64,78,.25)':'rgba(255,255,255,.12)';g.beginPath();g.arc(c,c,Ri,0,7);g.stroke();g.beginPath();g.arc(c,c,R-.5,0,7);g.stroke();
  if(!ok){g.fillStyle=claro?'rgba(255,255,255,.6)':'rgba(4,22,30,.62)';g.beginPath();g.arc(c,c,Ri,0,7);g.fill();g.fillStyle=T.txt;g.font='600 '+Math.max(11,Math.round(W*.055))+'px system-ui,sans-serif';g.textAlign='center';g.fillText('Sin datos de actitud',c,c+Ri*.45)}
- $('#hz-p').textContent=ok?fmt(p,0):'—';$('#hz-r').textContent=ok?fmt(r,0):'—'}
+ if(leer){$('#hz-p').textContent=ok?fmt(p,0):'—';$('#hz-r').textContent=ok?fmt(r,0):'—'}}
 const LC={
  alt:new Chart($('#lc-alt'),{title:'Altura y velocidad vertical',live:true,series:[{k:'alt',label:'Altura (m)',c:'--s-alt',d:1},{k:'vz',label:'Vel. vertical (m/s)',c:'--s-vz',d:1}]}),
  spd:new Chart($('#lc-spd'),{title:'Velocidad respecto al suelo',unit:'m/s',live:true,series:[{k:'gs',label:'GPS',c:'--s-spd',d:1}]}),
@@ -1494,7 +1640,7 @@ function onPacket(o){
  // v_z para γ: barómetro y GPS (u-blox M10) ponderados por su varianza (σ ≈ 0,3 y 0,2 m/s)
  o.vzF=Number.isFinite(o.vz_gps)&&Number.isFinite(o.vz)?(o.vz/.09+o.vz_gps/.04)/(1/.09+1/.04):o.vz;
  {if(!air&&o.gs!=null&&o.gs<.5&&o.pitch!=null){live.rp=(live.rp||[]).concat(o.pitch).slice(-10)}const cg=parseFloat($('#p-cg').value),rp=live.rp&&live.rp.length?live.rp.reduce((a,b)=>a+b,0)/live.rp.length:NaN,iwv=isFinite(cg)&&isFinite(rp)?cg-rp:0,vh=isFinite(o.va)?o.va:o.gs;o.aoa=air&&vh>4&&o.pitch!=null?o.pitch-Math.atan2(o.vzF||0,vh)*R2D+iwv:null}
- live.airborne=air;live.thrPrev=o.thr;o.phase=ph;live.last=o;fasesVivo(t,ph);
+ live.airborne=air;live.thrPrev=o.thr;o.phase=ph;live.last=o;fasesVivo(t,ph);compPacket(o,t,air);
  for(const c of Object.values(LC))c.push(t,o);
  LT.estela=live.trk.slice(-60);LT.wind=(W=>W?{v:W.v,from:W.desde_deg}:null)(vientoUsado());LT.set([{p:live.trk,c:'--s-alt'}],live.trk.length?[...live.trk[live.trk.length-1],o.crs,o.roll]:null,null,live.origin,live.marks);
  $('#rec-n').textContent=`${live.pk.length} paquetes recibidos.`;
@@ -1502,7 +1648,7 @@ function onPacket(o){
 let lastAl='';
 function aCritRef(){const a=RES&&isFinite(RES.aCrit)?RES.aCrit:parseFloat(store.get('ucaair-acrit'));return isFinite(a)?a:NaN}
 function kpis(){const o=live.last||{};const age=live.lastRx?(performance.now()-live.lastRx)/1000:NaN;const tot=live.seqLast!=null?live.seqLast-live.seq0+1:0;
- const B=bateriaVivo(o),v={...o,age,loss:tot?live.lost/tot*100:NaN,...B.v};
+ const B=bateriaVivo(o),v={...o,age,loss:tot?live.lost/tot*100:NaN,...B.v,carrera:(()=>{try{return CPS.carrera}catch(e){return null}})()};
  const VS=live.vistos||new Set(),hayDatos=live.pk.length>=3;
  pintarCapacidades();
  for(const p of KP){const el=$('#k-'+p.k+' .v');const x=v[p.k];el.innerHTML=p.f?p.f(x,v):`${fmt(x,p.d)}<small>${p.u}</small>`}
@@ -1513,12 +1659,13 @@ function kpis(){const o=live.last||{};const age=live.lastRx?(performance.now()-l
  const A=[];if(lost)A.push(['bad','Enlace perdido: no llegan paquetes desde hace más de 2 s']);if(bat)A.push(['bad',`Batería baja: ${fmt(B.v.vcel,2)} V por celda (${fmt(o.vbat,2)} V)`]);if(B.iAlta)A.push(['bad',B.iAlta]);if(hiA)A.push(['bad',`Ángulo de ataque ${fmt(o.aoa,1)}°, cerca del crítico guardado (${fmt(ac,1)}°)`]);if(o.alt>115)A.push(['warn',`Altura ${fmt(o.alt,0)} m: cerca del límite de 120 m`]);
  const key=A.map(a=>a[1]).join('|');if(key!==lastAl){lastAl=key;$('#alerts').innerHTML=A.map(([c,t])=>`<div class="al${c==='warn'?' warn':''}">${ICON_W}<span>${esc(t)}</span></div>`).join('')}
  revsVivo(v);drawHz(o.pitch,o.roll);
+ try{compPintar()}catch(e){}
  if(conn.kind&&live.lastRx&&!lost)setStatus(`${conn.label}: ${o.rssi!=null?fmt(o.rssi,0)+' dBm, ':''}${o.snr!=null?'SNR '+fmt(o.snr,1)+' dB, ':''}hace ${fmt(age,1)} s`,'ok')}
 setInterval(()=>{if(conn.kind){kpis();const age=(performance.now()-live.lastRx)/1000;if(live.lastRx&&age>2)setStatus(`${conn.label}: sin datos hace ${fmt(age,0)} s`,'bad')}},500);
 $('#win').addEventListener('change',e=>{for(const c of Object.values(LC)){c.o.win=+e.target.value;c.req()}});
 
 const conn={kind:null,label:'',stop:null};
-function resetLive(){FASES=[];try{SENS.reiniciar();SENS_AVISADOS.clear()}catch(e){}try{pintarFases()}catch(e){}live.wh=0;live.mahLoc=0;live.prevI=null;live.iHist=[];VEST&&VEST.reiniciar();REV_VIVO_IA=[];MARCAS_VIVO={};LAST_VIVO_SIG='';document.querySelectorAll('.rev[data-sitio="vivo"]').forEach(b=>b.remove());Object.assign(live,{vistos:new Set(),vzGps:false,marks:[],seen:new Set(),seenQ:[],rp:[],pk:[],last:null,t0:null,seq0:null,seqLast:null,lost:0,lastRx:0,origin:null,trk:[],events:[],airborne:false,thrPrev:0,altWarn:false,batWarn:false});for(const c of Object.values(LC))c.clear();LT.set([]);$('#log').innerHTML='<div class="muted">Aún no hay eventos. Aparecerán el despegue, el planeo y los avisos.</div>';$('#rec-n').textContent='0 paquetes recibidos.';kpis()}
+function resetLive(){FASES=[];try{SENS.reiniciar();SENS_AVISADOS.clear()}catch(e){}try{pintarFases()}catch(e){}live.wh=0;live.mahLoc=0;live.prevI=null;live.iHist=[];VEST&&VEST.reiniciar();REV_VIVO_IA=[];MARCAS_VIVO={};LAST_VIVO_SIG='';document.querySelectorAll('.rev[data-sitio="vivo"]').forEach(b=>b.remove());Object.assign(live,{vistos:new Set(),vzGps:false,marks:[],seen:new Set(),seenQ:[],rp:[],pk:[],last:null,t0:null,seq0:null,seqLast:null,lost:0,lastRx:0,origin:null,trk:[],events:[],airborne:false,thrPrev:0,altWarn:false,batWarn:false});for(const c of Object.values(LC))c.clear();LT.set([]);$('#log').innerHTML='<div class="muted">Aún no hay eventos. Aparecerán el despegue, el planeo y los avisos.</div>';$('#rec-n').textContent='0 paquetes recibidos.';try{compReset();pintarBotonesFase()}catch(e){}kpis()}
 function started(kind,label,stop){conn.kind=kind;conn.label=label;conn.stop=stop;setStatus(label+': esperando datos','warn');$('#c-stop').disabled=false;['#c-ws','#c-usb','#c-sim','#c-hub'].forEach(s=>$(s).disabled=true)}
 function stopped(why){conn.kind=null;conn.stop=null;setStatus(why||'Sin conexión','');$('#c-stop').disabled=true;['#c-ws','#c-usb','#c-sim','#c-hub'].forEach(s=>$(s).disabled=false);kpis()}
 $('#c-stop').addEventListener('click',()=>{if(conn.stop)conn.stop();stopped('Desconectado')});
@@ -2470,10 +2617,10 @@ function pintarAviones(){$('#av-nuevo').disabled=!Asis.ok;
   <div class="bar"><button class="btn sm av-e">Editar</button><button class="btn sm ghost av-d">Duplicar</button></div></div>`}).join(''):empty(ICON.plane,'Aún no hay aviones','Pulsa «Nuevo avión» y rellena su ficha.');
  pintarLibs();
  const opts='<option value="">Sin avión</option>'+AVIONES.map(a=>`<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join('');
- for(const id of['#p-av','#adm-av']){const s=$(id),v=s.value;s.innerHTML=opts;s.value=AVIONES.some(a=>a.id===v)?v:''}
+ for(const id of['#p-av','#adm-av','#cp-av']){const s=$(id),v=s.value;s.innerHTML=opts;s.value=AVIONES.some(a=>a.id===v)?v:''}
  const act=Asis.e&&Asis.e.avionActual;if(act&&AVIONES.some(a=>a.id===act)){$('#adm-av').value=act;if(!$('#p-av').dataset.toc)$('#p-av').value=act}
  pintarPend()}
-const AVF=['nombre','competicion','masa_vacio_kg','masa_despegue_kg','superficie_m2','envergadura_m','cuerda_m','perfil','motorId','bateriaId','motor','helice','helice_diametro_in','helice_paso_in','bateria','cg','notas'];
+const AVF=['nombre','competicion','masa_vacio_kg','masa_despegue_kg','superficie_m2','envergadura_m','cuerda_m','perfil','motorId','bateriaId','motor','helice','helice_diametro_in','helice_paso_in','bateria','cg','alfa_ideal_deg','notas'];
 function avForm(a,copia){AV_ED=a;AV_COPIA=copia||null;AV_FOTO=null;AV_STL=null;STL=null;$('#stl-panel').hidden=true;const f=$('#av-f'),src=a||copia;f.hidden=false;$('#av-ft').textContent=a?`Editar «${a.nombre}»`:copia?`Copia de «${(AVIONES.find(x=>x.id===copia.basadoEn)||{}).nombre||''}»`:'Nuevo avión';libForm();for(const k of AVF)if(k!=='motorId'&&k!=='bateriaId')f.elements[k].value=src&&src[k]!=null?src[k]:'';f.querySelectorAll('.del-stl').forEach(x=>x.classList.remove('del-stl'));$('#av-dup').hidden=!a;{const bs=src&&src.basadoEn&&AVIONES.find(x=>x.id===src.basadoEn);$('#av-base').hidden=!bs;if(bs)$('#av-base').textContent=`Basado en «${bs.nombre}».`}$('#av-del').hidden=!a;$('#av-foto-n').textContent=a&&a.imagen?'Tiene foto. Elige otra para cambiarla.':'';avCalc();f.scrollIntoView({behavior:'smooth',block:'start'});f.elements.nombre.focus()}
 function avCalc(){const f=$('#av-f').elements,b=+f.envergadura_m.value,S=+f.superficie_m2.value,m=+f.masa_despegue_kg.value;
  $('#av-calc').textContent=b>0&&S>0||m>0&&S>0?`Calculado: ${b>0&&S>0?`alargamiento AR = b²/S = ${fmt(b*b/S,2)}`:''}${b>0&&S>0&&m>0?', ':''}${m>0&&S>0?`carga alar W/S = ${fmt(m*G/S,1)} N/m²`:''}.`:'El alargamiento y la carga alar se calculan solos.'}
@@ -3202,12 +3349,344 @@ $('#sdcard').addEventListener('click',async e=>{if(e.target.id==='sd-ref'){try{p
  try{const r=await Asis.json('/api/sd/importar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ruta})});const t=await(await Asis.req('/api/sd/archivo/'+encodeURIComponent(r.id))).text();
   const nombre=ruta.split('/').pop();run(parseCSV(t),nombre,false,{csv:t,fecha:r.fecha||null});showTab('v-post');toast(`Importado «${esc(nombre)}» desde la estación (CRC correcto).`)}
  catch(err){b.disabled=false;b.textContent='Importar';toast('No se pudo importar: '+esc(err.message||''))}});
+/* ======================= MODO COMPETICIÓN =======================
+   Una sola pantalla para el que va al lado del piloto: lee lo mismo que «En vivo» (live.last, REFS, viento, batería de la ficha)
+   y lo pinta como un cuadro de mandos con colores verde → ámbar → rojo y pitidos. No toca nada del modo análisis. */
+const COMP_DEF={decl:null,lim:120,limMar:null,limRef:'suelo',elevMan:null,barra:'suelo',amb:20,rojo:10,plSuelo:10,plAmb:15,plRojo:5,alfaMan:null,aoaAmb:2,aoaRojo:4,pitidos:false,zonas:{area:[],prohibida:[]},zAmb:30,zRojo:10};
+const PL_MAX=420; // el planeo que puntúa dura como mucho 7 min (§9.5.2)
+let COMP=(()=>{try{return{...COMP_DEF,...JSON.parse(store.get('ucaair-comp')||'{}')}}catch(e){return{...COMP_DEF}}})();
+const compGuardar=()=>store.set('ucaair-comp',JSON.stringify(COMP));
+const modoComp=()=>document.body.classList.contains('modo-comp');
+const CP_OPT=81; // altura de máxima puntuación a los 60 s (máximo de la ecuación 6 del reglamento, ≈ 100 puntos)
+/** Puntuación por altitud del reglamento XtraChallenge 2027 (9.5.1, ecuación 6). */
+const puntosAltitud=A=>Number.isFinite(A)?4.3636e-6*A**4-1.215e-3*A**3+9.5732e-2*A**2-8.6741e-1*A:NaN;
+const CPS={};
+/** ¿Está activo el suelo de 10 m? En el planeo que puntúa y en los pilones, salvo si el ayudante ha pulsado «Aterrizando». */
+const sueloActivo=()=>!!(CPS.planeo||CPS.pil)&&!CPS.aterrizando;
+const difAng=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+/** Reloj del vuelo en s (tiempo del avión), que sigue corriendo hasta 5 s si se corta el enlace. */
+const tVuelo=()=>live.last&&live.t0!=null?(live.last.t_ms-live.t0)/1000+Math.min(5,live.lastRx?(performance.now()-live.lastRx)/1000:0):NaN;
+function compReset(){Object.assign(CPS,{air:false,despT:null,despPerf:null,a60:null,p60:NaN,tic:0,ticPl:0,planeo:null,plEstado:'espera',plHecho:null,parada:null,paradas:[],fase:1,pit:null,carrera:null,carreras:[],suelo:null,tAterr:-Infinity,vuelo:0,desp2:null,pil:null,pilHecho:null,aterrizando:false,maxAlt:NaN,rx:[],niv:{},est:{},pend:new Set(),ult:{},ocupado:0,plFuente:null,zona:null})}
+compReset();
+/** Altitud del campo sobre el mar: la escrita a mano o, si la altura viene del GPS (sin barómetro), la de la altura 0. */
+function elevCampo(){if(Number.isFinite(COMP.elevMan))return{v:COMP.elevMan,de:'escrita a mano'};
+ const a0=CAP.alt0De(REFS),gps=live.vzGps||(live.vistos.has('alt')&&!live.vistos.has('vz'));
+ return a0!=null&&gps?{v:a0,de:'del GPS al fijar la altura 0 (±3 m)'}:null}
+/** Límite sobre el suelo y sobre el mar: uno se escribe y el otro se calcula con la altitud del campo. */
+function limitesComp(){const E=elevCampo(),e=E?E.v:NaN;let suelo,mar;
+ if(COMP.limRef==='mar'){mar=Number.isFinite(COMP.limMar)?COMP.limMar:NaN;suelo=mar-e}else{suelo=COMP.lim;mar=suelo+e}
+ return{suelo,mar,elev:e,elevDe:E&&E.de}}
+/** 0 = verde, 1 = ámbar, 2 = rojo, con degradado entre medias. val crece hacia el peligro; A = empieza el ámbar, R = rojo pleno. */
+function nivelComp(val,A,R){if(!Number.isFinite(val)||!Number.isFinite(A)||!Number.isFinite(R))return NaN;if(R<=A)R=A+1e-6;const g=(R-A)/2;
+ return val<=A-g?0:val<=A?(val-(A-g))/g:val<=R?1+(val-A)/(R-A):2}
+const CP_COL=[[30,158,90],[227,155,0],[215,38,61]];
+function colorNivel(x){if(!Number.isFinite(x))return'';x=Math.max(0,Math.min(2,x));const i=x<1?0:1,f=x-i,a=CP_COL[i],b=CP_COL[i+1];return`rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')})`}
+const maxN=(...L)=>{const v=L.filter(Number.isFinite);return v.length?Math.max(...v):NaN};
+/** Pinta una baldosa: valor, nota y color por nivel (NaN = neutro; null = sin sensor). */
+function cpTile(id,v,s,x,sin){const el=$('#'+id);if(!el)return;el.classList.toggle('sinsensor',!!sin);const c=sin?'':colorNivel(x);if(c)el.style.setProperty('--c',c);else el.style.removeProperty('--c');
+ el.classList.toggle('rojo',!sin&&x>=2);const V=el.querySelector('.v');if(V&&v!=null&&V.innerHTML!==v)V.innerHTML=v;const S=el.querySelector(':scope>.s');if(S&&s!=null&&S.innerHTML!==s)S.innerHTML=s}
+const cpU=(v,d,u)=>Number.isFinite(v)?`${fmt(v,d)}<small>${u}</small>`:'—';
+function idealAoA(){const{avion}=bateriaDelAvion();const f=avion&&Number.isFinite(+avion.alfa_ideal_deg)&&avion.alfa_ideal_deg!==''&&avion.alfa_ideal_deg!=null?+avion.alfa_ideal_deg:NaN;
+ return Number.isFinite(f)?{v:f,de:`de la ficha de «${avion.nombre}»`}:Number.isFinite(COMP.alfaMan)?{v:COMP.alfaMan,de:'escrito en el menú'}:null}
+/** Cada paquete: cronómetro de 60 s, tramos de planeo (corriente < 1 A, como el reglamento), altura máxima y ritmo del enlace. */
+function compPacket(o,t,air){const was=CPS.air;CPS.air=air;
+ /* La fase la elige el ayudante con los botones «1 · Despegue y planeo», «Pitstop» y «2 · Despegue y pilones»: así un aterrizaje o despegue mal detectado no cambia de fase. */
+ if(air&&!was){CPS.vuelo++;
+  if(CPS.fase===1&&(CPS.despT==null||CPS.a60==null)){ // despegue 1: se puede repetir la carrera (2 min como máximo, §8.6); el cronómetro vuelve a empezar
+   if(CPS.despT!=null)evt(t,'Nuevo intento de despegue: el cronómetro de 60 s vuelve a empezar');CPS.despT=t;CPS.a60=null;CPS.p60=NaN;CPS.tic=0;CPS.plEstado='espera';CPS.parada=null;CPS.paradas=[]}
+  else if(CPS.fase===2&&!CPS.desp2){CPS.desp2={t,rumbo:Number.isFinite(o.crs)&&o.gs>3?o.crs:null};evt(t,'Despegue 2: los pilones empiezan con el primer tramo en viento en cola o a los 60 s')}}
+ if(!air&&was){CPS.aterrizando=false;if(CPS.pil){CPS.pil.t1=t;CPS.pilHecho=CPS.pil;CPS.pil=null;evt(t,`Aterrizaje tras los pilones (${fmt(CPS.pilHecho.t1-CPS.pilHecho.t0,0)} s desde que empezaron)`)}}
+ /* pilones (§8.6): el ascenso 2 acaba al entrar en el primer tramo con viento en cola (rumbo opuesto al del despegue, ±45°) y, como mucho, a los 60 s */
+ if(air&&CPS.fase===2&&CPS.desp2&&!CPS.pil&&!CPS.pilHecho){const D=CPS.desp2,dt=t-D.t;if(D.rumbo==null&&Number.isFinite(o.crs)&&o.gs>5&&dt<6)D.rumbo=o.crs;
+  const cola=D.rumbo!=null&&dt>5&&Number.isFinite(o.crs)&&o.gs>3&&difAng(o.crs,D.rumbo+180)<45;
+  if(cola||dt>=60){CPS.pil={t0:t};evt(t,`Empiezan los pilones (${cola?'primer tramo con viento en cola':'60 s desde el segundo despegue'})`)}}
+ if(air&&Number.isFinite(o.alt))CPS.maxAlt=Number.isFinite(CPS.maxAlt)?Math.max(CPS.maxAlt,o.alt):o.alt;
+ if(CPS.fase===1&&CPS.despT!=null&&CPS.a60==null&&t-CPS.despT>=60){const P=live.pk.filter(p=>Number.isFinite(p.alt)&&Number.isFinite(p.rx_t));const xs=P.map(p=>p.rx_t),ys=P.map(p=>p.alt);
+  CPS.a60=xs.length?interp(xs,ys,CPS.despT+60):o.alt;CPS.p60=puntosAltitud(CPS.a60);evt(t,`Altura a los 60 s del despegue: ${fmt(CPS.a60,1)} m (${fmt(CPS.p60,1)} puntos de altitud)`)}
+ /* Planeo que puntúa (§8.6 y §9.5.2): el PRIMER corte (< 1 A) después de los 60 s del ascenso; acaba al volver a pasar de 1 A, a los 7 min o al aterrizar.
+    Los demás cortes de motor (dentro del ascenso, o después del planeo) se apuntan aparte y no puntúan. */
+ const I=o.ibat,hayI=Number.isFinite(I),hayT=Number.isFinite(o.thr);CPS.plFuente=hayI?'corriente':hayT?'acelerador':null;
+ const off=air&&(hayI?I<1:hayT?o.thr<5:false),q=live.trk.length?live.trk[live.trk.length-1]:null;
+ const cerrar=(P,mot)=>{P.t1=Math.min(t,P.t0+PL_MAX);P.motivo=mot;CPS.plHecho=P;CPS.planeo=null;CPS.plEstado='hecho';
+  evt(t,`Fin del planeo que puntúa (${mot}): ${fmt(P.d,0)} m en ${fmt(P.t1-P.t0,0)} s, de ${fmt(P.alt0,0)} m a ${fmt(P.altMin,0)} m`)};
+ if(CPS.despT!=null&&CPS.plEstado==='espera'&&t-CPS.despT>=60)CPS.plEstado='listo';
+ if(!air&&was&&CPS.planeo)cerrar(CPS.planeo,'aterrizaje');
+ if(CPS.fase===1&&CPS.plEstado==='listo'&&off){CPS.planeo={t0:t,t1:t,d:0,alt0:o.alt,altMin:o.alt,ult:q};CPS.plEstado='activo';CPS.ticPl=0;evt(t,`Empieza el planeo que puntúa a ${fmt(o.alt,0)} m (${hayI?'corriente < 1 A':'acelerador a 0'})`)}
+ else if(CPS.plEstado==='activo'){const P=CPS.planeo;if(off&&t-P.t0<PL_MAX){if(q&&P.ult&&q!==P.ult)P.d+=Math.hypot(q[0]-P.ult[0],q[1]-P.ult[1]);if(q)P.ult=q;P.t1=t;if(Number.isFinite(o.alt))P.altMin=Number.isFinite(P.altMin)?Math.min(P.altMin,o.alt):o.alt}
+  else cerrar(P,off?'7 minutos':'motor encendido')}
+ if(off&&CPS.plEstado!=='activo'){if(!CPS.parada)CPS.parada={t0:t,t1:t,dentro:CPS.plEstado==='espera'};else CPS.parada.t1=t}
+ else if(CPS.parada){CPS.paradas.push(CPS.parada);CPS.parada=null}
+ CPS.zona=zonaDe(o);
+ carreraPaquete(o,t,air,was);
+ const ahora=performance.now()/1000;CPS.rx.push({t:ahora,seq:o.seq});while(CPS.rx.length&&CPS.rx[0].t<ahora-30)CPS.rx.shift();
+ if(modoComp()){cpTrk.estela=live.trk.slice(-60);cpTrk.wind=LT.wind;cpTrk.set([{p:live.trk,c:'--s-alt'}],live.trk.length?[...live.trk[live.trk.length-1],o.crs,o.roll]:null,null,live.origin,live.marks)}}
+/** Carrera de despegue (va en los dos modos). La distancia se integra con la velocidad GPS (Doppler, ±0,1 m/s), no sumando posiciones,
+    que con el ruido del GPS alargan la carrera. Empieza en el último paquete parado (< 0,5 m/s) y sigue mientras rueda.
+    El instante en que deja el suelo (la detección del despegue llega 1–2 s tarde, a 3–5 m de altura) se busca, por orden:
+    1) la rotación: el cabeceo sube 3,5° sobre el de la carrera (con IMU);
+    2) el «codo» de la velocidad: en tierra acelera fuerte y, al despegar, la aceleración cae de golpe. Con la aceleración antes (a1) y después (a2)
+       del tramo donde cae, el codo está en t = t0 + (Δv − a2·Δt)/(a1 − a2), dentro de ese tramo;
+    3) si no hay ninguno, 0,5 s antes de que empiece a subir (v_z > 0,3 m/s). Nunca después de que empiece a subir. */
+function carreraPaquete(o,t,air,was){const C=CPS.carrera,gs=o.gs,vzc=Number.isFinite(o.vz)?o.vz:o.vz_gps;
+ const punto=aire=>({t,gs,th:o.pitch,vz:vzc,aire});
+ const sumar=(C,P)=>{const u=C.pts[C.pts.length-1];if(u&&Number.isFinite(P.gs)&&Number.isFinite(u.gs))C.d+=(u.gs+P.gs)/2*(P.t-u.t);P.d=C.d;C.pts.push(P)};
+ if(!air&&was)CPS.tAterr=t;
+ if(!air){
+  if(C&&C.estado==='rodando'){if(gs<1){C.estado='abortada';C.t1=t}else sumar(C,punto(false))}
+  else if(Number.isFinite(gs)&&gs>2&&(!C||C.estado!=='rodando')&&CPS.suelo&&CPS.suelo.t>CPS.tAterr){const S=CPS.suelo; // solo desde parado: la rodadura tras aterrizar no es una carrera
+   const N={estado:'rodando',t0:S?S.t:t,d:0,pts:[],fase:CPS.fase,gps:!!live.vzGps};if(S)N.pts.push({t:S.t,gs:S.gs,th:S.th,vz:0,aire:false,d:0});sumar(N,punto(false));CPS.carrera=N}
+  if(Number.isFinite(gs)&&gs<0.5)CPS.suelo={t,gs,th:o.pitch};return}
+ if(!C||!(C.estado==='rodando'||C.estado==='calculando'))return;
+ sumar(C,punto(true));if(!was){C.estado='calculando';C.tDet=t}
+ if(C.pts.filter(p=>p.aire).length<2&&t-C.tDet<3)return; // un paquete más en el aire para ver la aceleración después
+ const P=C.pts,ts=P.map(p=>p.t);
+ // límite superior: cuando empieza a subir
+ let tUp=P[P.length-1].t;for(let i=1;i<P.length;i++)if(P[i].vz>0.3&&(P[i+1]?P[i+1].vz>0.3:true)){const a=P[i-1],b=P[i];tUp=Number.isFinite(a.vz)&&b.vz>a.vz?a.t+(0.3-a.vz)/(b.vz-a.vz)*(b.t-a.t):b.t;break}
+ // 1) rotación (cabeceo)
+ let tRot=NaN,tAcc=NaN;const rodando=P.filter(p=>p.t<tUp&&p.gs>2&&Number.isFinite(p.th)).slice(0,3).map(p=>p.th); // los primeros paquetes rodando: aún sin rotar
+ if(rodando.length>=2){const th0=rodando.slice().sort((a,b)=>a-b)[rodando.length>>1],lim=th0+3.5;
+  for(let i=1;i<P.length;i++)if(Number.isFinite(P[i].th)&&P[i].th>=lim&&P[i].gs>4){const a=P[i-1];tRot=Number.isFinite(a.th)&&P[i].th>a.th?a.t+(lim-a.th)/(P[i].th-a.th)*(P[i].t-a.t):P[i].t;break}}
+ // 2) codo de la velocidad
+ {const A=[];for(let i=1;i<P.length;i++){const dt=P[i].t-P[i-1].t;A.push(dt>0?(P[i].gs-P[i-1].gs)/dt:NaN)}
+  const aR=A.filter((a,i)=>Number.isFinite(a)&&P[i].gs>1.5&&P[i+1].t<tUp).slice(0,3).sort((a,b)=>a-b),aRoll=aR.length?aR[aR.length>>1]:NaN; // aceleración de los primeros tramos rodando
+  if(aRoll>0.5)for(let k=1;k<A.length;k++)if(P[k+1].gs>4&&A[k]<0.5*aRoll){const a1=k>=2&&Number.isFinite(A[k-2])?A[k-2]:aRoll,a2=A[k],t0=P[k-1].t,dt=P[k].t-t0,dv=P[k].gs-P[k-1].gs;
+   tAcc=Math.max(t0,Math.min(P[k].t,a1>a2?t0+(dv-a2*dt)/(a1-a2):t0));break}}
+ // se usan los que caen antes de que empiece a subir; si valen los dos, su media
+ const val=[[tRot,'rotación'],[tAcc,'aceleración']].filter(([x])=>Number.isFinite(x)&&x<=tUp+0.05&&x>=C.t0);
+ let tLo,metodo;if(val.length){tLo=val.reduce((s,[x])=>s+x,0)/val.length;metodo=val.map(v=>v[1]).join(' y ')}else{tLo=tUp-0.5;metodo='inicio de la subida'}
+ tLo=Math.max(C.t0,tLo);
+ // precisión: media distancia entre paquetes a esa velocidad (mín. 2 m); sin método bueno, el doble
+ const dts=P.slice(1).map((p,i)=>p.t-P[i].t).filter(x=>x>0).sort((a,b)=>a-b),dtm=dts.length?dts[dts.length>>1]:1,vl=interp(ts,P.map(p=>p.gs),tLo);
+ const prec=Math.max(2,Math.round(0.55*(Number.isFinite(vl)?vl:10)*dtm*(val.length?1:2)));
+ CPS.carreras.push(C);Object.assign(C,{estado:'hecha',tLo,dLo:interp(ts,P.map(p=>p.d),tLo),vLo:interp(ts,P.map(p=>p.gs),tLo),dur:tLo-C.t0,metodo,prec});
+ evt(t,`Carrera de despegue: ${fmt(C.dLo,1)} m en ${fmt(C.dur,1)} s (deja el suelo a ${fmt(C.vLo,1)} m/s, por la ${metodo}; ±${prec} m)`)}
+/** Dentro/fuera y distancia al borde de las zonas dibujadas (área de vuelo y zona prohibida), en metros. */
+function zonaDe(o){const Z=COMP.zonas||{};if(!Number.isFinite(o.lat)||!Number.isFinite(o.lon)||!(o.fix>0))return null;
+ const med=poly=>{if(!poly||poly.length<3)return null;const P=poly.map(([la,lo])=>enu(o.lat,o.lon,la,lo));let dentro=false,d=Infinity;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>0)!==(yj>0)&&0<(xj-xi)*(0-yi)/(yj-yi)+xi)dentro=!dentro;
+   const dx=xj-xi,dy=yj-yi,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,-(xi*dx+yi*dy)/L2)):0;d=Math.min(d,Math.hypot(xi+u*dx,yi+u*dy))}return{dentro,d}};
+ const A=med(Z.area),B=med(Z.prohibida);if(!A&&!B)return null;
+ const xA=A?(A.dentro?nivelComp(-A.d,-COMP.zAmb,-COMP.zRojo):2):NaN,xB=B?(B.dentro?2:nivelComp(-B.d,-COMP.zAmb,-COMP.zRojo)):NaN;return{A,B,xA,xB,x:maxN(xA,xB)}}
+/** Pérdidas de paquetes en los últimos s segundos, por los huecos del número de secuencia. */
+function perdidasRecientes(s){const ahora=performance.now()/1000,L=CPS.rx.filter(r=>r.t>=ahora-s&&Number.isFinite(r.seq));if(L.length<2)return{pct:NaN,n:L.length,hz:CPS.rx.filter(r=>r.t>=ahora-10).length/10};
+ const sq=L.map(r=>r.seq),span=Math.max(...sq)-Math.min(...sq)+1;return{pct:span>0?Math.max(0,(1-L.length/span)*100):NaN,n:L.length,hz:CPS.rx.filter(r=>r.t>=ahora-10).length/10}}
+function compPintar(){if(!modoComp())return;const o=live.last||{},L=limitesComp(),air=CPS.air,hay=live.pk.length>0,age=live.lastRx?(performance.now()-live.lastRx)/1000:NaN;
+ const alt=o.alt,a0=CAP.alt0De(REFS),pl=CPS.planeo,N={},Z=CPS.zona;
+ /* aviso de arriba: conexión y altura 0 */
+ {const av=$('#cp-aviso'),partes=[];let mal=false;
+  if(!conn.kind){partes.push('Sin conexión con el avión.');partes.push(`<button class="btn sm pri" type="button" data-cp="hub"${$('#c-hub').hidden?' hidden':''}>Telemetría del portátil</button><button class="btn sm" type="button" data-cp="sim">Simulador</button>`)}
+  if(a0==null){mal=true;partes.push('<span>Falta la <b>altura 0</b>: con el avión quieto en el suelo, antes de despegar.</span><button class="btn sm acc" type="button" data-cp="cero">Poner la altura a 0</button>')}
+  if(!Number.isFinite(L.suelo))partes.push('<span>Falta la altitud del campo para pasar el límite al suelo (menú ☰).</span>');
+  if(ZED.tipo){partes.unshift(`<span>Dibujando <b>${ZED.tipo==='area'?'el área de vuelo':'la zona prohibida'}</b>: toca sus esquinas en el mapa (${ZED.pts.length} puestas, hacen falta 3 o más).</span><button class="btn sm acc" type="button" data-cp="z-ok"${ZED.pts.length<3?' disabled':''}>Terminar</button><button class="btn sm" type="button" data-cp="z-des"${ZED.pts.length?'':' disabled'}>Quitar el último</button><button class="btn sm ghost" type="button" data-cp="z-no">Cancelar</button>`)}
+  if(air&&Z&&Z.x>=2){mal=true;partes.unshift(Z.B&&Z.B.dentro?'<b>¡Dentro de la ZONA PROHIBIDA!</b>':Z.A&&!Z.A.dentro?'<b>¡Fuera del ÁREA DE VUELO!</b>':'<b>¡Muy cerca del límite de la zona!</b>')}
+  const h=partes.join(' ');av.hidden=!h;av.classList.toggle('mal',mal);if(av.innerHTML!==h)av.innerHTML=h}
+ /* altura y límite */
+ const xT=nivelComp(alt,L.suelo-COMP.amb,L.suelo-COMP.rojo),xS=sueloActivo()?nivelComp(-alt,-(COMP.plSuelo+COMP.plAmb),-(COMP.plSuelo+COMP.plRojo)):NaN;N.techo=air?xT:NaN;N.suelo=air?xS:NaN;
+ {const sm=Number.isFinite(alt)&&Number.isFinite(L.elev)?alt+L.elev:NaN,queda=L.suelo-alt;
+  const s=[Number.isFinite(sm)||Number.isFinite(L.mar)?`Sobre el mar: <b>${fmt(sm,0)}</b> / ${fmt(L.mar,0)} m`:'Sobre el mar: falta la altitud del campo',
+   Number.isFinite(queda)?(queda>=0?`Quedan <b>${fmt(queda,0)} m</b> hasta el límite`:`<b>${fmt(-queda,0)} m por encima del límite</b>`):'',
+   sueloActivo()&&Number.isFinite(alt)?`${CPS.pil?'Pilones':'Planeo'}: <b>${fmt(alt-COMP.plSuelo,0)} m</b> por encima del suelo de ${fmt(COMP.plSuelo,0)} m`:(CPS.planeo||CPS.pil)&&CPS.aterrizando?'Aterrizando: aviso del suelo en pausa':'',
+   CPS.fase===1&&CPS.despT!=null&&CPS.a60==null?`Objetivo a los 60 s: <b>${CP_OPT} m</b>`:'',Number.isFinite(CPS.maxAlt)?`Máxima: ${fmt(CPS.maxAlt,0)} m`:''].filter(Boolean).join(' · ');
+  cpTile('cp-alt',Number.isFinite(alt)?`${fmt(alt,0)}<span class="de">/ ${fmt(L.suelo,0)} m</span>`:`—<span class="de">/ ${fmt(L.suelo,0)} m</span>`,s,maxN(xT,xS),hay&&!live.vistos.has('alt'))}
+ /* variómetro: a este ritmo, cuánto falta para el límite (o para el suelo del planeo) */
+ {const vz=o.vz;let x=NaN,s=Number.isFinite(vz)?(Math.abs(vz)<.3?'Nivelado':vz>0?'Subiendo':'Bajando'):'';
+  if(air&&Number.isFinite(vz)&&vz>.5&&Number.isFinite(L.suelo-alt)){const tt=(L.suelo-alt)/vz;if(tt>0){s+=` · al límite en <b>${fmt(tt,0)} s</b>`;x=nivelComp(-tt,-8,-4)}}
+  if(air&&sueloActivo()&&Number.isFinite(vz)&&vz<-.3&&Number.isFinite(alt)){const tt=(alt-COMP.plSuelo)/-vz;if(tt>0){s+=` · al suelo de 10 m en <b>${fmt(tt,0)} s</b>`;x=maxN(x,nivelComp(-tt,-15,-8))}}
+  s+=o.vzDeGps?' · del GPS':'';cpTile('cp-vz',Number.isFinite(vz)?`${vz>.3?'▲':vz<-.3?'▼':'▶'} ${fmt(vz,1)}<small>m/s</small>`:'—',s,x,hay&&!Number.isFinite(vz)&&!live.vistos.has('vz')&&!live.vistos.has('vz_gps'))}
+ /* cronómetro de 60 s desde el despegue */
+ {let v,s,x=NaN;if(CPS.despT==null){v='60<small>s</small>';s=`Empieza solo al despegar. Objetivo: <b>${CP_OPT} m</b> a los 60 s (la máxima puntuación; más alto puntúa menos).`}
+  else if(CPS.a60!=null){v=`${fmt(CPS.a60,0)}<small>m</small>`;s=`Hecho: <b>${fmt(CPS.p60,1)} puntos</b> de altitud (óptimo ${CP_OPT} m ≈ 100)`;x=0}
+  else{const rem=Math.max(0,60-(tVuelo()-CPS.despT)),pred=Number.isFinite(alt)&&Number.isFinite(o.vz)?alt+o.vz*rem:alt;
+   v=`${fmt(rem,0)}<small>s</small>`;const dif=pred-CP_OPT;s=`Prevista: <b>${fmt(pred,0)} m</b> → ${fmt(puntosAltitud(Math.max(0,Math.min(pred,L.suelo||pred))),0)} puntos · objetivo ${CP_OPT} m: ${!Number.isFinite(dif)?'—':Math.abs(dif)<4?'<b>en el objetivo</b>':dif>0?`<b>sobran ${fmt(dif,0)} m</b> (subir menos)`:`<b>faltan ${fmt(-dif,0)} m</b> (subir más)`}`;
+   x=Number.isFinite(pred)?maxN(nivelComp(Math.abs(pred-CP_OPT),12,30),pred>L.suelo?2:NaN):NaN}
+  cpTile('cp-crono',v,s,x,false)}
+ /* fase y planeo que puntúa (con su cronómetro de 7 min) */
+ {const el=$('#cp-fase'),mm=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;let v=esc(air?(CPS.plFuente?'Vuelo con motor':'En el aire'):(o.phase||(hay?'—':'Sin datos'))),s='',x=NaN;
+  if(pl){const tr=Math.max(0,Math.min(PL_MAX,tVuelo()-pl.t0));v=`PLANEO <small>${mm(tr)} / 7:00</small>`;x=nivelComp(tr,PL_MAX-60,PL_MAX-15);
+   s=`<b>${fmt(pl.d,0)} m</b> planeados · quedan <b>${mm(PL_MAX-tr)}</b> · desde ${fmt(pl.alt0,0)} m · si el motor pasa de 1 A, el planeo termina`}
+  else if(CPS.pil){const tp=Math.max(0,tVuelo()-CPS.pil.t0);v=`PILONES <small>${mm(tp)}</small>`;s=`Desde el primer tramo en viento en cola · ${COMP.plSuelo} – ${fmt(L.suelo,0)} m · el tiempo oficial lo cronometran los jueces`}
+  else if(CPS.parada){v='Motor parado';s=CPS.parada.dentro?'No es el planeo que puntúa: aún dentro de los 60 s del ascenso':'No puntúa: el planeo de la ronda ya se hizo'}
+  else if(CPS.fase===1&&air&&CPS.plEstado==='listo')s='Pasados los 60 s: el planeo que puntúa empieza al bajar de 1 A (máx. 7 min)';
+  else if(CPS.fase===1&&air&&CPS.plEstado==='espera')s='Ascenso: un corte de motor ahora no cuenta como planeo';
+  if(CPS.fase==='pit'&&CPS.pit){const tp=Math.max(0,(performance.now()/1000)-CPS.pit.p0);v=`PITSTOP <small>${mm(Math.min(tp,999))} / 2:00</small>`;x=nivelComp(tp,90,120);s='Descarga y reparaciones (máx. 120 s). Pulsa «2 · Despegue y pilones» antes del despegue 2'}
+  else if(CPS.fase===2&&!CPS.desp2&&!air)s='Fase 2: esperando el despegue 2 (un solo intento)';
+  if(CPS.fase===2&&CPS.desp2&&!CPS.pil&&!CPS.pilHecho&&air)s=(s?s+' · ':'')+`Ascenso 2: los pilones empiezan en el primer tramo en viento en cola (como mucho en ${fmt(Math.max(0,60-(tVuelo()-CPS.desp2.t)),0)} s)`;
+  if(!pl&&CPS.plHecho){const P=CPS.plHecho;s=(s?s+' · ':'')+`Planeo: <b>${fmt(P.d,0)} m</b> en ${mm(P.t1-P.t0)} (${esc(P.motivo)})`}
+  s+=(s?' · ':'')+(CPS.plFuente==='corriente'?'por la corriente (< 1 A)':CPS.plFuente==='acelerador'?'por el acelerador (falta el sensor de corriente)':hay?'sin sensor de corriente: no se detecta el planeo':'');
+  el.classList.toggle('planeo',!!pl);cpTile('cp-fase',v,s,x,false);if((pl||CPS.pil)&&!(x>=1))el.style.setProperty('--c',pl?'#6A4C93':'#006486');
+  {const b=$('#cp-aterr'),ok=!!(CPS.planeo||CPS.pil)&&air;b.disabled=!ok;if(!ok&&CPS.aterrizando&&!air)CPS.aterrizando=false;b.setAttribute('aria-pressed',String(!!CPS.aterrizando));
+   const tx=CPS.aterrizando?'Aterrizando ✓ (pulsa para volver a avisar)':'Aterrizando';if(b.textContent!==tx)b.textContent=tx;
+   b.title=ok?'Calla el aviso del suelo de 10 m hasta tocar tierra':'Solo se puede pulsar durante el planeo que puntúa o los pilones'}}
+ /* carrera de despegue frente a la distancia declarada */
+ {const C=CPS.carrera,D=COMP.decl,sin=hay&&!live.vistos.has('lat');let v='—',s='',x=NaN;
+  const d=C?(C.estado==='hecha'?C.dLo:C.d):NaN;
+  if(C){v=`${fmt(d,1)}${D?`<small> / ${D} m</small>`:'<small> m</small>'}`;
+   if(D&&Number.isFinite(d))x=C.estado==='hecha'?nivelComp(d,D-3,D):nivelComp(d,D-8,D);
+   s=C.estado==='rodando'?`<b>Rodando</b> · ${fmt(C.pts.length?C.pts[C.pts.length-1].t-C.t0:0,1)} s · ${fmt(o.gs,1)} m/s`:C.estado==='calculando'?'En el aire: calculando dónde dejó el suelo…':
+    C.estado==='abortada'?'Carrera interrumpida (frenó antes de despegar)':`Dejó el suelo a <b>${fmt(C.vLo,1)} m/s</b> tras ${fmt(C.dur,1)} s · ±${C.prec} m${D?(C.dLo<=D?` · <b>antes de la marca de ${D} m</b>`:` · <b>pasada la marca de ${D} m</b>`):''}${C.fase===2?' · despegue 2 (no puntúa distancia)':''}`}
+  else s=hay?`Empieza a medir al rodar a más de 2 m/s${D?` · declarada ${D} m`:' · declara la distancia en el menú ☰'}`:'';
+  cpTile('cp-desp',v,sin?'sin GPS':s,x,sin)}
+ /* velocidades */
+ cpTile('cp-gs',cpU(o.gs,1,'m/s'),Number.isFinite(o.gs)?`${fmt(o.gs*3.6,0)} km/h · rumbo ${fmt(o.crs,0)}°`:'',NaN,hay&&!live.vistos.has('gs'));
+ {const W=vientoUsado();cpTile('cp-va',cpU(o.va,1,'m/s'),Number.isFinite(o.va)?`${fmt(o.va*3.6,0)} km/h · estimada: GPS − viento (${fmt(W.v,1)} m/s del ${fmt(W.desde_deg,0)}°)`:'Sin pitot: se estima con el viento. Haz un círculo completo con el acelerador fijo.',NaN,false)}
+ /* ángulo de ataque frente al ideal */
+ {const I=idealAoA(),a=o.aoa,ac=aCritRef();let x=I&&Number.isFinite(a)?nivelComp(Math.abs(a-I.v),COMP.aoaAmb,COMP.aoaRojo):NaN;if(Number.isFinite(ac)&&Number.isFinite(a)&&a>ac-1.5)x=2;N.aoa=air?x:NaN;
+  const sin=hay&&!live.vistos.has('pitch');
+  cpTile('cp-aoa',`${Number.isFinite(a)?fmt(a,1):'—'}<small>° / ${I?fmt(I.v,1)+'°':'¿?'}</small>`,sin?'sin sensor: hace falta la IMU (cabeceo)':I?`Ideal ${esc(I.de)} · ámbar a ±${fmt(COMP.aoaAmb,1)}°, rojo a ±${fmt(COMP.aoaRojo,1)}°${Number.isFinite(ac)?` · crítico ${fmt(ac,1)}°`:''}`:'Falta el ideal: ponlo en la ficha del avión o en el menú ☰',x,sin)}
+ /* actitud y factor de carga */
+ {const sin=hay&&!live.vistos.has('pitch');drawHz(o.pitch,o.roll,$('#cp-hz'),false);
+  cpTile('cp-hzt',null,sin?'sin sensor: hace falta la IMU':Number.isFinite(o.pitch)?`Cabeceo <b>${fmt(o.pitch,0)}°</b> · alabeo <b>${fmt(o.roll,0)}°</b>${Number.isFinite(o.nz)?` · <b>${fmt(o.nz,2)} g</b>`:''}`:'',NaN,sin)}
+ /* batería */
+ {const B=bateriaVivo(o),{bat,motor}=bateriaDelAvion(),C=celdasVivo(o.vbat),pct=B.v.pct,I=o.ibat,T=o.tbat;
+  const lim=[motor&&motor.imax_a,bat&&bat.capacidad_mah&&bat.c_descarga?bat.capacidad_mah/1000*bat.c_descarga:NaN].filter(Number.isFinite),Imax=lim.length?Math.min(...lim):NaN;
+  const xs={v:nivelComp(-C.vcel,-3.7,-3.5),p:nivelComp(-pct,-35,-20),i:nivelComp(I,Imax*.85,Imax),t:nivelComp(T,50,60)},x=maxN(...Object.values(xs));N.bat=x;
+  const sin=hay&&!Number.isFinite(o.vbat)&&!live.vistos.has('vbat'),el=$('#cp-bat');
+  const it=(k,l,v,d,u,xx)=>`<div><span>${l}</span><b${Number.isFinite(v)?` style="color:${colorNivel(xx)||'inherit'}"`:' class="na"'}>${Number.isFinite(v)?fmt(v,d)+'<small> '+u+'</small>':'—'}</b></div>`;
+  const h=it('v','Tensión',o.vbat,2,'V',xs.v)+it('i','Corriente',I,1,'A',xs.i)+it('p','Potencia',B.v.pw,0,'W',NaN)+it('m','Consumido',B.v.mah,0,'mAh',NaN)+it('t','Temperatura',T,0,'°C',xs.t)+it('c','Por celda',C.vcel,2,'V',xs.v);
+  if($('#cp-bv').innerHTML!==h)$('#cp-bv').innerHTML=h;
+  const p=Number.isFinite(pct)?Math.max(0,Math.min(100,pct)):NaN;el.querySelector('.cp-pila i').style.height=Number.isFinite(p)?`calc(${p}% - 6px)`:'0';el.querySelector('.cp-pila b').textContent=Number.isFinite(p)?fmt(p,0)+' %':'—';
+  const s=sin?'sin sensor de tensión':[bat?`${esc(bat.nombre)} · ${C.n}S`:'Elige el avión en el menú ☰ para la capacidad',Number.isFinite(pct)?(B.s.pct||''):'',!Number.isFinite(I)?'corriente: sin sensor':Number.isFinite(Imax)?`máx. ${fmt(Imax,0)} A`:'',!Number.isFinite(T)?'temperatura: sin sensor':''].filter(Boolean).join(' · ');
+  cpTile('cp-bat',null,s,x,sin)}
+ /* hacia el despegue: flecha respecto al morro */
+ {const q=live.trk.length?live.trk[live.trk.length-1]:null,sin=hay&&!live.vistos.has('lat');let v='—',s='';
+  if(q&&live.origin){const d=Math.hypot(q[0],q[1]),rb=wrap360(Math.atan2(-q[0],-q[1])*R2D),rel=Number.isFinite(o.crs)?wrap360(rb-o.crs):rb;
+   $('#cp-flecha').setAttribute('transform',`rotate(${rel.toFixed(0)})`);v=`${fmt(d,0)}<small>m</small>`;s=`rumbo al despegue ${fmt(rb,0)}°${Number.isFinite(o.crs)?' · flecha respecto al morro':' · flecha respecto al norte'}`}
+  if(Z){const t=(z,n,pro)=>z?`${n}: <b>${pro?(z.dentro?'¡dentro!':fmt(z.d,0)+' m'):(z.dentro?fmt(z.d,0)+' m al borde':'¡fuera!')}</b>`:'';s=[t(Z.A,'Área',false),t(Z.B,'Prohibida',true),s].filter(Boolean).join(' · ')}
+  N.zona=air&&Z?Z.x:NaN;cpTile('cp-casa',v,sin?'sin GPS':s,Z?Z.x:NaN,sin)}
+ /* enlace */
+ {const R=perdidasRecientes(20),tot=live.seqLast!=null?live.seqLast-live.seq0+1:0,pt=tot?live.lost/tot*100:NaN,lost=!!(conn.kind&&live.lastRx&&age>2);
+  const xs=[nivelComp(R.pct,10,25),nivelComp(age,1.5,3.5),Number.isFinite(o.snr)?nivelComp(-o.snr,0,5):NaN],x=conn.kind?maxN(...xs):NaN;N.enlace=conn.kind&&live.lastRx?nivelComp(age,1.5,3.5):NaN;
+  const li=(l,v,xx)=>`<li><span>${l}</span><b style="color:${colorNivel(xx)||'inherit'}">${v}</b></li>`;
+  const h=li('Último paquete',Number.isFinite(age)?`hace ${fmt(age,1)} s`:'—',nivelComp(age,1.5,3.5))+li('Perdidos (últimos 20 s)',Number.isFinite(R.pct)?fmt(R.pct,0)+' %':'—',nivelComp(R.pct,10,25))+li('Perdidos (todo)',Number.isFinite(pt)?`${fmt(pt,1)} % (${live.lost})`:'—',NaN)+
+   li('Paquetes por segundo',fmt(R.hz,1),NaN)+li('Señal (RSSI)',Number.isFinite(o.rssi)?fmt(o.rssi,0)+' dBm':'sin dato',NaN)+li('Ruido (SNR)',Number.isFinite(o.snr)?fmt(o.snr,1)+' dB':'sin dato',Number.isFinite(o.snr)?nivelComp(-o.snr,0,5):NaN)+li('GPS',Number.isFinite(o.sats)?`${fmt(o.sats,0)} sat.${Number.isFinite(o.hacc)?' ±'+fmt(o.hacc,1)+' m':''}`:'—',NaN);
+  const ul=$('#cp-link ul');if(ul.innerHTML!==h)ul.innerHTML=h;cpTile('cp-link',null,lost?'<b>¡Enlace perdido!</b>':`${live.pk.length} paquetes recibidos`,lost?2:x,false)}
+ CPS.niv=N;cpBarra(L,alt,xT,xS)}
+/** Barra vertical de la derecha: de 0 al límite, con las franjas de color, marcas cada 10 m y la altura actual. */
+function cpBarra(L,alt,xT,xS){const box=$('#cp-barra'),W=box.clientWidth-4,H=box.clientHeight-12;if(!(W>20&&H>60))return;
+ const mar=COMP.barra==='mar'&&Number.isFinite(L.elev),off=mar?L.elev:0,lim=Number.isFinite(L.suelo)?L.suelo:120;
+ const top=Math.max(lim*1.08,Number.isFinite(CPS.maxAlt)?CPS.maxAlt*1.05:0,Number.isFinite(alt)?alt*1.05:0,20),y=h=>8+H-(Math.max(0,Math.min(top,h))/top)*H;
+ const xB=W*.46,bw=Math.min(36,W*.32),pl=sueloActivo(),claro=document.documentElement.dataset.theme!=='dark';
+ const tinta=claro?'#18404E':'#E8F4FA',suave=claro?'rgba(24,64,78,.45)':'rgba(232,244,250,.45)';
+ const franja=(h0,h1,c,a)=>`<rect x="${xB}" y="${y(h1)}" width="${bw}" height="${Math.max(0,y(h0)-y(h1))}" fill="${c}" fill-opacity="${a}"/>`;
+ let s=franja(0,lim-COMP.amb-COMP.amb/2,'rgb(30,158,90)',.22)+franja(lim-COMP.amb-COMP.amb/2,lim-COMP.amb,'rgb(30,158,90)',.12)+franja(lim-COMP.amb,lim-COMP.rojo,'rgb(227,155,0)',.3)+franja(lim-COMP.rojo,top,'rgb(215,38,61)',.32);
+ if(pl)s+=franja(0,COMP.plSuelo+COMP.plRojo,'rgb(215,38,61)',.32)+franja(COMP.plSuelo+COMP.plRojo,COMP.plSuelo+COMP.plAmb,'rgb(227,155,0)',.3);
+ const paso=top>300?50:top>140?20:10;for(let h=0;h<=top;h+=paso/2){const lab=h%paso===0;s+=`<line x1="${xB-(lab?10:5)}" x2="${xB}" y1="${y(h)}" y2="${y(h)}" stroke="${suave}" stroke-width="1.4"/>`;if(lab)s+=`<text x="${xB-13}" y="${y(h)+4}" text-anchor="end" font-size="11" fill="${tinta}">${fmt(h+off,0)}</text>`}
+ if(pl)s+=`<line x1="${xB-4}" x2="${xB+bw+6}" y1="${y(COMP.plSuelo)}" y2="${y(COMP.plSuelo)}" stroke="#D7263D" stroke-width="3" stroke-dasharray="5 3"/>`;
+ if(CPS.fase===1&&CPS.a60==null&&CP_OPT<top)s+=`<line x1="${xB-4}" x2="${xB+bw+4}" y1="${y(CP_OPT)}" y2="${y(CP_OPT)}" stroke="#006486" stroke-width="2.5" stroke-dasharray="6 3"/><path d="M${xB+bw+2} ${y(CP_OPT)}l8-6v12z" fill="#006486"/><text x="${xB+bw/2}" y="${y(CP_OPT)-6}" text-anchor="middle" font-size="10" font-weight="800" fill="#006486" stroke="${claro?'#fff':'#04161E'}" stroke-width="3" paint-order="stroke">OBJETIVO 60 s</text>`;
+ if(Number.isFinite(CPS.maxAlt))s+=`<line x1="${xB}" x2="${xB+bw}" y1="${y(CPS.maxAlt)}" y2="${y(CPS.maxAlt)}" stroke="${tinta}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+ if(Number.isFinite(alt)){const c=colorNivel(maxN(xT,xS))||'#006486',yy=y(alt);s+=`<rect x="${xB+bw*.3}" y="${yy}" width="${bw*.4}" height="${Math.max(0,y(0)-yy)}" rx="${bw*.2}" fill="${c}"/><rect x="${xB-6}" y="${yy-4}" width="${bw+12}" height="8" rx="4" fill="${c}" stroke="${claro?'#fff':'#04161E'}" stroke-width="1.5"/><text x="${xB+bw/2}" y="${Math.max(14,yy-9)}" text-anchor="middle" font-size="14" font-weight="700" fill="${c}">${fmt(alt+off,0)}</text>`}
+ s+=`<line x1="${xB-4}" x2="${xB+bw+6}" y1="${y(lim)}" y2="${y(lim)}" stroke="#D7263D" stroke-width="3"/><text x="${xB+bw/2}" y="${y(lim)-6}" text-anchor="middle" font-size="11" font-weight="800" fill="#D7263D" stroke="${claro?'#fff':'#04161E'}" stroke-width="3" paint-order="stroke">LÍMITE</text>`;
+ s=`<svg viewBox="0 0 ${W} ${H+16}" aria-hidden="true"><text x="${W/2}" y="${H+15}" text-anchor="middle" font-size="10" fill="${suave}">${mar?'m sobre el mar':'m sobre el suelo'}</text>${s}</svg>`;box.innerHTML=s;box.setAttribute('aria-label',`Altura ${fmt(alt+off,0)} m de ${fmt(lim+off,0)} m ${mar?'sobre el mar':'sobre el suelo'}`)}
+/* ---------- pitidos: cada aviso con su sonido (ámbar: una vez al entrar; rojo: sin parar) ---------- */
+const PATRONES={
+ techo:{t:'Altura: cerca del límite',d:'bip-bip agudo; en rojo, pitido rápido continuo',n:[[1400,1400,.09,.07],[1400,1400,.09,0]],rep:.33},
+ zona:{t:'Zona: borde del área o zona prohibida',d:'dos tonos que suben (uu-iii); en rojo, cada 0,8 s',n:[[480,900,.22,.06],[480,900,.22,0]],rep:.8},
+ suelo:{t:'Suelo de 10 m (planeo y pilones)',d:'tono grave que baja; en rojo, se repite cada medio segundo',n:[[560,330,.38,0]],rep:.55},
+ bat:{t:'Batería',d:'un «tic» corto y suave, una vez al pasar a ámbar y otra al pasar a rojo; nunca se repite ni suena encima de otro aviso',n:[[760,760,.06,0]],vol:.06,suave:true},
+ enlace:{t:'Enlace perdido',d:'dos tonos que bajan (ding-dong); cada 4 s mientras no lleguen datos',n:[[1000,1000,.2,.03],[600,600,.28,0]],rep:4},
+ crono:{t:'Cronómetros (60 s y 7 min)',d:'tic en los 3 últimos segundos y un pitido largo al final: a los 60 s del ascenso y a los 7 min del planeo',n:[[1600,1600,.05,.25],[1600,1600,.05,.25],[1600,1600,.05,.25],[1600,1600,.5,0]]}};
+const ORDEN_BIP=['techo','zona','suelo','enlace','bat']; // el ángulo de ataque no pita (solo color)
+const BIP={ctx:null,
+ audio(){try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;this.ctx=new C()}if(this.ctx.state==='suspended')this.ctx.resume();return this.ctx}catch(e){return null}},
+ tono(f0,f1,t0,d,vol=.16){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=vol<.1?'sine':'square';o.frequency.setValueAtTime(f0,t0);if(f1!==f0)o.frequency.linearRampToValueAtTime(f1,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.008);g.gain.setValueAtTime(vol,t0+Math.max(.01,d-.015));g.gain.linearRampToValueAtTime(0,t0+d);o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+d+.02)},
+ dur(k){return PATRONES[k].n.reduce((s,x)=>s+x[2]+x[3],0)},
+ tocar(k){const c=this.audio();if(!c)return;let t=c.currentTime+.02;for(const x of PATRONES[k].n){this.tono(x[0],x[1],t,x[2],PATRONES[k].vol);t+=x[2]+x[3]}},
+ tic(largo){const c=this.audio();if(c)this.tono(1600,1600,c.currentTime+.02,largo?.5:.05)}};
+setInterval(()=>{if(!modoComp()||!COMP.pitidos)return;const now=performance.now()/1000,N=CPS.niv||{};
+ /* cronómetro: tic a los 57, 58 y 59 s y largo a los 60 s */
+ if(CPS.despT!=null){const n=Math.floor(tVuelo()-CPS.despT);if(n>=57&&n<=60&&n>CPS.tic){CPS.tic=n;BIP.tic(n===60)}}
+ if(CPS.planeo){const n=Math.floor(tVuelo()-CPS.planeo.t0);if(n>=PL_MAX-3&&n<=PL_MAX&&n>CPS.ticPl){CPS.ticPl=n;BIP.tic(n===PL_MAX)}}
+ for(const k of ORDEN_BIP){const x=N[k],e=x>=2?2:x>=1?1:0,pr=CPS.est[k]||0;if(e>pr&&(e>=1&&pr<1||PATRONES[k].suave))CPS.pend.add(k);if(e<1)CPS.pend.delete(k);CPS.est[k]=e}
+ if(now<CPS.ocupado)return;const rojo=ORDEN_BIP.find(k=>CPS.est[k]===2&&!PATRONES[k].suave),otro=ORDEN_BIP.some(k=>CPS.est[k]>=1&&!PATRONES[k].suave);
+ if(rojo){if(now-(CPS.ult[rojo]||0)>=PATRONES[rojo].rep){BIP.tocar(rojo);CPS.ult[rojo]=now;CPS.ocupado=now+Math.min(PATRONES[rojo].rep,BIP.dur(rojo))-.02;CPS.pend.delete(rojo)}return}
+ const k=ORDEN_BIP.find(k=>CPS.pend.has(k)&&!(PATRONES[k].suave&&otro));if(k){BIP.tocar(k);CPS.pend.delete(k);CPS.ult[k]=now;CPS.ocupado=now+BIP.dur(k)+.2}},100);
+/* ---------- menú y cambio de modo ---------- */
+function ponerModo(m,guardar=true){const c=m==='comp';document.body.classList.toggle('modo-comp',c);document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===m)));
+ if(guardar)store.set('ucaair-modo',c?'comp':'analisis');$('#chip-comp').hidden=!c;
+ if(c){compForm();const o=live.last;if(o){cpTrk.estela=live.trk.slice(-60);cpTrk.wind=LT.wind;cpTrk.set([{p:live.trk,c:'--s-alt'}],live.trk.length?[...live.trk[live.trk.length-1],o.crs,o.roll]:null,null,live.origin,live.marks)}requestAnimationFrame(()=>{cpTrk.req();compPintar()})}
+ else requestAnimationFrame(()=>charts.forEach(x=>x.draw&&x.draw()))}
+const CP_NUM={'#cp-zamb':'zAmb','#cp-zrojo':'zRojo','#cp-amb':'amb','#cp-rojo':'rojo','#cp-pls':'plSuelo','#cp-pla':'plAmb','#cp-plr':'plRojo','#cp-aamb':'aoaAmb','#cp-arojo':'aoaRojo'};
+function compForm(){const L=limitesComp();$('#cp-limmar').checked=COMP.limRef==='mar';$('#cp-lim-l').textContent=COMP.limRef==='mar'?'Límite sobre el nivel del mar (m)':'Límite sobre el suelo (m)';
+ const ae=document.activeElement;if(ae!==$('#cp-lim'))$('#cp-lim').value=COMP.limRef==='mar'?(COMP.limMar??''):COMP.lim;
+ if(ae!==$('#cp-elev')){$('#cp-elev').value=Number.isFinite(COMP.elevMan)?COMP.elevMan:'';$('#cp-elev').placeholder=L.elevDe&&!Number.isFinite(COMP.elevMan)?`${fmt(L.elev,1)} (del GPS)`:'escríbela'}
+ $('#cp-lim-otro').innerHTML=COMP.limRef==='mar'?(Number.isFinite(L.suelo)?`Equivale a <b>${fmt(L.suelo,1)} m sobre el suelo</b> (campo a ${fmt(L.elev,1)} m, ${esc(L.elevDe)}).`:'Para pasarlo al suelo hace falta la altitud del campo.'):(Number.isFinite(L.mar)?`Equivale a <b>${fmt(L.mar,1)} m sobre el mar</b> (campo a ${fmt(L.elev,1)} m, ${esc(L.elevDe)}).`:'Sobre el mar: hace falta la altitud del campo (sale sola del GPS al fijar la altura 0, o escríbela).');
+ $('#cp-barmar').checked=COMP.barra==='mar';for(const[id,k]of Object.entries(CP_NUM))if(ae!==$(id))$(id).value=COMP[k];
+ if(ae!==$('#cp-aid'))$('#cp-aid').value=Number.isFinite(COMP.alfaMan)?COMP.alfaMan:'';const I=idealAoA();$('#cp-aid-n').textContent=I?`Se usa ${fmt(I.v,1)}°, ${I.de}. El análisis de los planeos (modo Análisis) da el α de máximo L/D: es un buen ideal.`:'Sin ideal: ponlo en la ficha del avión (Aviones → Editar) o aquí.';
+ {const Z=COMP.zonas||{};$('#cp-z-n').textContent=`Área de vuelo: ${Z.area&&Z.area.length>=3?Z.area.length+' esquinas':'sin dibujar'} · zona prohibida: ${Z.prohibida&&Z.prohibida.length>=3?Z.prohibida.length+' esquinas':'sin dibujar'}. Se guardan en este dispositivo.`}
+ $('#cp-decl').value=COMP.decl?String(COMP.decl):'';
+ $('#cp-bip').checked=!!COMP.pitidos;const a0=REFS.items&&REFS.items.alt0;$('#cp-cero-n').textContent=a0?`Altura 0 fijada${a0.cuando||a0.hora?' a las '+horaCorta(a0.hora||a0.cuando):''} (${ORIGEN[a0.origen]||a0.origen||''}).`:'La altura 0 aún no está fijada.';
+ const{avion}=bateriaDelAvion();if(avion&&$('#cp-av').value!==avion.id)$('#cp-av').value=avion.id}
+$('#cp-prueba').innerHTML=Object.entries(PATRONES).map(([k,p])=>`<button type="button" class="btn sm ghost" data-bip="${k}" title="${esc(p.d)}">${esc(p.t)}</button>`).join('');
+$('#cp-prueba').addEventListener('click',e=>{const b=e.target.closest('[data-bip]');if(b)BIP.tocar(b.dataset.bip)});
+document.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{ponerModo(b.dataset.modo);if(b.dataset.modo==='comp')cerrarPanel(false)}));
+$('#cp-limmar').addEventListener('change',e=>{const L=limitesComp();if(e.target.checked){COMP.limRef='mar';if(!Number.isFinite(COMP.limMar)&&Number.isFinite(L.mar))COMP.limMar=Math.round(L.mar)}else{COMP.limRef='suelo';if(Number.isFinite(L.suelo))COMP.lim=Math.round(L.suelo)}compGuardar();compForm();compPintar()});
+$('#cp-lim').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v))return;if(COMP.limRef==='mar')COMP.limMar=v;else COMP.lim=v;compGuardar();compForm();compPintar()});
+$('#cp-elev').addEventListener('input',e=>{const v=parseFloat(e.target.value);COMP.elevMan=Number.isFinite(v)?v:null;compGuardar();compForm();compPintar()});
+$('#cp-barmar').addEventListener('change',e=>{COMP.barra=e.target.checked?'mar':'suelo';compGuardar();compPintar()});
+for(const[id,k]of Object.entries(CP_NUM))$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v))return;COMP[k]=v;compGuardar();compPintar()});
+$('#cp-aid').addEventListener('input',e=>{const v=parseFloat(e.target.value);COMP.alfaMan=Number.isFinite(v)?v:null;compGuardar();compForm();compPintar()});
+$('#cp-decl').addEventListener('change',e=>{COMP.decl=e.target.value?+e.target.value:null;compGuardar();compPintar()});
+$('#cp-bip').addEventListener('change',e=>{COMP.pitidos=e.target.checked;compGuardar();if(COMP.pitidos){BIP.audio();BIP.tocar('techo')}});
+$('#cp-av').addEventListener('change',e=>{const s=$('#p-av');s.value=e.target.value;s.dataset.toc='1';s.dispatchEvent(new Event('change'));if(Asis.e&&Asis.e.admin){$('#adm-av').value=e.target.value;$('#adm-av').dispatchEvent(new Event('change'))}compForm();compPintar()});
+$('#cp-crono-r').addEventListener('click',()=>{CPS.despT=live.last?(live.last.t_ms-live.t0)/1000:null;CPS.plEstado='espera';CPS.a60=null;CPS.tic=0;if(CPS.despT==null)toast('El cronómetro empezará solo al despegar.');else toast('Cronómetro de 60 s puesto en marcha ahora.');compPintar()});
+$('#cp-sim').addEventListener('click',()=>{cerrarPanel(false);if(conn.kind)toast('Ya hay una conexión: desconéctala en modo Análisis → En vivo para usar el simulador.');else $('#c-sim').click()});
+async function compCero(){const P=live.pk.slice(-12).map(p=>Number.isFinite(p.alt_raw)?p.alt_raw:p.alt).filter(Number.isFinite);
+ if(P.length<3){toast('Hacen falta datos del avión quieto en el suelo (al menos 3 paquetes).');return}if(CPS.air||live.airborne){toast('El avión está en el aire: la altura 0 se pone en el suelo.');return}
+ const s=P.slice().sort((a,b)=>a-b),v=s[s.length>>1];try{await refsAccion({accion:'fijar',k:'alt0',valor:+v.toFixed(2),origen:'sensor'});toast(`Altura 0 fijada: ${fmt(v,1)} m del sensor (mediana de ${P.length} paquetes).`);compForm();compPintar()}catch(e){toast(esc(e.message||'No se pudo fijar la altura 0.'))}}
+$('#cp-cero').addEventListener('click',compCero);
+$('#cp-aviso').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const k=b.dataset.cp;if(k==='cero')compCero();else if(k==='z-ok')acabarZona(true);else if(k==='z-no')acabarZona(false);else if(k==='z-des'){ZED.pts.pop();armarZona();compPintar()}else if(k==='sim')$('#c-sim').click();else if(k==='hub')$('#c-hub').click()});
+/** Todo lo del vuelo en un ZIP: la sesión en vivo (se abre en Análisis → Post-vuelo), los eventos y el resumen de la competición. */
+function compResumen(){const L=limitesComp(),{avion,bat}=bateriaDelAvion(),tot=live.seqLast!=null?live.seqLast-live.seq0+1:0,r=(v,d=1)=>Number.isFinite(v)?+v.toFixed(d):null;
+ return{generado:new Date().toISOString(),avion:avion?avion.nombre:null,bateria:bat?bat.nombre:null,limite_suelo_m:r(L.suelo),limite_mar_m:r(L.mar),altitud_campo_m:r(L.elev),altitud_campo_de:L.elevDe||null,
+  margenes:{ambar_m:COMP.amb,rojo_m:COMP.rojo,planeo_suelo_m:COMP.plSuelo,planeo_ambar_m:COMP.plAmb,planeo_rojo_m:COMP.plRojo,aoa_ideal_deg:idealAoA()?.v??null,aoa_ambar_deg:COMP.aoaAmb,aoa_rojo_deg:COMP.aoaRojo},
+  carreras_despegue:CPS.carreras.map(C=>({despegue:C.fase===2?2:1,distancia_m:r(C.dLo),duracion_s:r(C.dur),v_despegue_ms:r(C.vLo),precision_m:C.prec,metodo:C.metodo})),distancia_declarada_m:COMP.decl,
+  altura_maxima_m:r(CPS.maxAlt),altura_60s_m:r(CPS.a60),puntos_altitud:r(CPS.p60),
+  planeo_puntuable:(p=>p?{inicio_s:r(p.t0),duracion_s:r(p.t1-p.t0),distancia_m:r(p.d,0),altura_inicio_m:r(p.alt0),altura_min_m:r(p.altMin),fin:p.motivo||'en curso'}:null)(CPS.planeo||CPS.plHecho),
+  pilones:(p=>p?{inicio_s:r(p.t0),fin_s:r(p.t1),duracion_hasta_aterrizar_s:Number.isFinite(p.t1)?r(p.t1-p.t0):null}:null)(CPS.pil||CPS.pilHecho),motor_parado_sin_puntuar:CPS.paradas.concat(CPS.parada?[CPS.parada]:[]).map(p=>({inicio_s:r(p.t0),duracion_s:r(p.t1-p.t0),en_el_ascenso:p.dentro})),planeo_detectado_por:CPS.plFuente,zonas:COMP.zonas,
+  paquetes_recibidos:live.pk.length,paquetes_perdidos:live.lost,perdidos_pct:tot?r(live.lost/tot*100):null}}
+$('#cp-dl').addEventListener('click',()=>{if(!live.pk.length){toast('Todavía no hay datos del vuelo para descargar.');return}const enc=new TextEncoder(),d=new Date(),p=n=>String(n).padStart(2,'0'),fe=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`;
+ const ev=live.events.slice().reverse().map(e=>`${fmt(e.t,1)} s\t${e.txt}`).join('\n');
+ const leeme=`Datos del vuelo del modo competición (${fe.replace('_',' ')}).\n\n- sesion_en_vivo.csv: todos los paquetes recibidos. Para analizarlo: web en modo Análisis → Post-vuelo → arrastra este archivo.\n- eventos.txt: despegue, planeos, avisos…\n- competicion.json: límites, márgenes, altura a los 60 s, planeos y pérdidas del enlace.\n\nEl portátil guarda además el .tlm de cada vuelo solo, en vuelos/<día>/vueloN_HHhMM/.\n`;
+ descargarBlob(`competicion_${fe}.zip`,crearZipWeb([{nombre:'sesion_en_vivo.csv',datos:enc.encode(liveCSV())},{nombre:'eventos.txt',datos:enc.encode(ev)},{nombre:'competicion.json',datos:enc.encode(JSON.stringify(compResumen(),null,2))},{nombre:'LEEME.txt',datos:enc.encode(leeme)}]));toast('Descargado el ZIP con los datos del vuelo.')});
+const cpTrk=new Track($('#cp-trk'),'Trayectoria');
+/** Cambiar de fase a mano. Volver a la 1 desde otra empieza una ronda nueva (se borra el cronómetro, el planeo y los pilones). */
+function ponerFase(f){if(f===CPS.fase)return;const t=tVuelo(),o=live.last||{};
+ if(f===1){if(!confirm('¿Empezar una ronda nueva? Se borran el cronómetro de 60 s, el planeo y los pilones de esta ronda.'))return;
+  Object.assign(CPS,{despT:null,a60:null,p60:NaN,tic:0,ticPl:0,planeo:null,plEstado:'espera',plHecho:null,parada:null,paradas:[],pit:null,desp2:null,pil:null,pilHecho:null,aterrizando:false,maxAlt:NaN});if(Number.isFinite(t))evt(t,'Ronda nueva: fase 1 (despegue y planeo)')}
+ if(f==='pit'){if(CPS.planeo){const P=CPS.planeo;P.motivo='pitstop';CPS.plHecho=P;CPS.planeo=null;CPS.plEstado='hecho'}CPS.pit={p0:performance.now()/1000};CPS.aterrizando=false;if(Number.isFinite(t))evt(t,'Pitstop')}
+ if(f===2){CPS.pit=null;CPS.aterrizando=false;if(CPS.planeo){const P=CPS.planeo;P.motivo='fase 2';CPS.plHecho=P;CPS.planeo=null;CPS.plEstado='hecho'}
+  if(CPS.air&&!CPS.desp2)CPS.desp2={t,rumbo:Number.isFinite(o.crs)?o.crs:null};if(Number.isFinite(t))evt(t,'Fase 2: despegue y pilones')}
+ CPS.fase=f;pintarBotonesFase();compPintar()}
+function pintarBotonesFase(){document.querySelectorAll('[data-fase]').forEach(b=>b.setAttribute('aria-pressed',String(String(CPS.fase)===b.dataset.fase)))}
+document.querySelectorAll('[data-fase]').forEach(b=>b.addEventListener('click',()=>ponerFase(b.dataset.fase==='pit'?'pit':+b.dataset.fase)));
+$('#cp-aterr').addEventListener('click',()=>{if(!(CPS.planeo||CPS.pil))return;CPS.aterrizando=!CPS.aterrizando;const t=tVuelo();evt(t,CPS.aterrizando?'Aterrizando: aviso del suelo de 10 m en pausa':'Vuelve el aviso del suelo de 10 m');compPintar()});
+/* ---------- zonas en el mapa: área de vuelo (verde) y zona prohibida (roja), con sus esquinas tocadas en el mapa ---------- */
+const ZED={tipo:null,pts:[]};
+cpTrk.capas=(g,X,Y)=>{const Z=COMP.zonas||{},dib=(P,c,rel)=>{if(!P||!P.length)return;g.beginPath();P.forEach(([la,lo],i)=>{const[x,y]=merc(la,lo);i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))});if(!rel)g.closePath();
+  g.fillStyle=c.replace('1)','.16)');if(!rel)g.fill();g.strokeStyle=c;g.lineWidth=2.5;g.setLineDash(rel?[6,4]:[]);g.stroke();g.setLineDash([]);
+  for(const[la,lo]of P){const[x,y]=merc(la,lo);g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),rel?5:3,0,7);g.fill()}};
+ if(ZED.tipo!=='area')dib(Z.area,'rgba(30,158,90,1)');if(ZED.tipo!=='prohibida')dib(Z.prohibida,'rgba(215,38,61,1)');
+ if(ZED.tipo)dib(ZED.pts,ZED.tipo==='area'?'rgba(30,158,90,1)':'rgba(215,38,61,1)',true)};
+function zonaPunto(ll){if(!ZED.tipo)return;ZED.pts.push([+ll[0].toFixed(7),+ll[1].toFixed(7)]);armarZona();cpTrk.req();compPintar()}
+function armarZona(){MAPA.pick=zonaPunto;MAPA.pickTxt=`Toca las esquinas de ${ZED.tipo==='area'?'el área de vuelo':'la zona prohibida'} (${ZED.pts.length} puestas).`;cpTrk.req()}
+function empezarZona(tipo){if(!cpTrk.vista()){toast('El mapa aún no tiene posición: espera al GPS o al portátil para dibujar.');return}ZED.tipo=tipo;ZED.pts=[];cerrarPanel(false);armarZona();compPintar();$('#cp-trk').scrollIntoView({block:'center',behavior:'smooth'})}
+function acabarZona(guardar){if(guardar&&ZED.tipo&&ZED.pts.length>=3){COMP.zonas={...COMP.zonas,[ZED.tipo]:ZED.pts};compGuardar();toast(`${ZED.tipo==='area'?'Área de vuelo':'Zona prohibida'} guardada (${ZED.pts.length} esquinas).`)}
+ ZED.tipo=null;ZED.pts=[];MAPA.pick=null;MAPA.pickTxt=null;cpTrk.req();compForm();compPintar()}
+$('#cp-z-area').addEventListener('click',()=>empezarZona('area'));$('#cp-z-pro').addEventListener('click',()=>empezarZona('prohibida'));
+$('#cp-z-del').addEventListener('click',()=>{COMP.zonas={area:[],prohibida:[]};compGuardar();cpTrk.req();compForm();compPintar();toast('Zonas borradas.')});
+setInterval(()=>{if(modoComp())compPintar()},400);
+/* la altura de la cabecera cambia con el ancho (las pastillas pasan a otra línea): se mide para que el cuadro de mandos quepa justo debajo */
+const medirCab=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--cab',h.offsetHeight+'px')};
+try{new ResizeObserver(()=>{medirCab();if(modoComp()){cpTrk.req();compPintar()}}).observe(document.querySelector('header'))}catch(e){}
+addEventListener('resize',()=>{medirCab();if(modoComp()){cpTrk.req();compPintar()}});medirCab();
+ponerModo(store.get('ucaair-modo')==='comp'?'comp':'analisis',false);
 aiStatus();drawConv();chDraw();Store.init();
 $('#uso').addEventListener('click',()=>{if(MP.hidden)abrirPanel();setTimeout(()=>$('#uso-det').scrollIntoView({block:'center'}),50)});
 Asis.detect().then(ok=>{if(ok)Asis.json('/api/ia/cola').then(renderCola).catch(()=>{})});
 // Si la web la sirve la estación, conectar sola
 if(location.protocol==='http:'&&/^192\.168\.4\.1(:\d+)?$/.test(location.host))connectWS(true);
-window.__ucaair={sim,analyze,rowsToCols,MAPA,reglasSD,reglasVivo,filtrar,params,get REV(){return REV},get AVIONES(){return AVIONES},get SDV(){return SDV},get PAIR(){return PAIR},get RES(){return RES},get Store(){return Store},get Asis(){return Asis}};
+window.__ucaair={ponerFase,compPacket,compReset,ultimo:()=>live.last,compPintar,puntosAltitud,nivelComp,get COMP(){return COMP},get CPS(){return CPS},sim,analyze,rowsToCols,MAPA,reglasSD,reglasVivo,filtrar,params,get REV(){return REV},get AVIONES(){return AVIONES},get SDV(){return SDV},get PAIR(){return PAIR},get RES(){return RES},get Store(){return Store},get Asis(){return Asis}};
 }
 </script>
 </body>

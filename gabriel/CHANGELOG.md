@@ -8,6 +8,50 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.8.0 · 02/12/2026 · modo competición (XtraChallenge 2027)
+- **Interruptor de modo** en el menú ☰ → «Modo de la web»: **Análisis** (todo como antes, sin cambios) o **Competición**.
+  Cada dispositivo recuerda su modo. La cabecera muestra «COMPETICIÓN» cuando está activo.
+- **Competición = una sola pantalla** para quien va al lado del piloto, como el cuadro de mandos de un coche: sin
+  gráficas ni pestañas (Post-vuelo, Vuelos, Aviones y Asistente se ocultan). En ordenador y tableta apaisada **cabe
+  entera sin desplazar** (los recuadros encogen con la altura de la ventana). Recuadros:
+  - **Altura sobre el suelo / límite** (y sobre el mar), con una **barra vertical** a la derecha de 0 al límite, con
+    franjas verde, ámbar y roja, la altura actual, la máxima y el objetivo de los 60 s. El límite se escribe respecto
+    al suelo o al mar y el otro se calcula con la altitud del campo (del GPS al fijar la altura 0, o escrita a mano).
+  - **Variómetro**, con los segundos que faltan para llegar al límite (o al suelo de 10 m) a ese ritmo.
+  - **Cronómetro de 60 s del ascenso**: empieza al despegar, **objetivo 81 m** (máximo de la ecuación 6 del
+    reglamento; más alto puntúa menos), altura y puntos previstos y cuántos metros sobran o faltan. Si el despegue 1
+    se repite antes de los 60 s, vuelve a empezar.
+  - **Fase**: el **planeo que puntúa** es el primer corte (< 1 A) después de los 60 s; acaba al pasar otra vez de 1 A,
+    a los **7 min** (cronómetro) o al aterrizar. Los demás cortes salen como «Motor parado» y no puntúan.
+  - **Carrera de despegue / declarada**: metros en vivo al rodar y, al despegar, la distancia hasta que dejó el suelo
+    (rotación del cabeceo y/o codo de la velocidad; la distancia se integra con la velocidad GPS). En el simulador:
+    17,5–17,7 m frente a 17,7 m reales. Precisión ±3 m con 2 paquetes/s y ±5–6 m con uno cada 1,1 s. Se colorea
+    frente a la distancia declarada (20/40/60 m, en el menú). **También en modo Análisis → En vivo** y en los eventos.
+  - Velocidad absoluta (GPS) y respecto al aire (estimada con el viento: no hay pitot), **ángulo de ataque / ideal**,
+    **horizonte artificial** con el factor de carga, **batería** (pila que se vacía, tensión, corriente, potencia,
+    consumido, temperatura y por celda), **mapa** con la trayectoria, **flecha hacia el despegue** respecto al morro y
+    **enlace** (paquetes perdidos en 20 s y en total, ritmo, RSSI, SNR, GPS).
+- **Botones de fase** (arriba, en este orden): **1 · Despegue y planeo** (pulsado al empezar) → **Pitstop**
+  (cronómetro de 2 min) → **2 · Despegue y pilones**. Los pulsa el ayudante, así un aterrizaje mal detectado no
+  cambia de fase. En la fase 2 los pilones empiezan en el primer tramo con viento en cola (rumbo opuesto al del
+  despegue ±45°) o a los 60 s. Volver a la 1 empieza una ronda nueva (pregunta antes).
+- **Colores verde → ámbar → rojo con degradado** (márgenes cambiables en el menú): altura, ámbar a 20 m y rojo a 10 m
+  del límite; **suelo de 10 m** en el planeo y en los pilones (ámbar a 15 m y rojo a 5 m por encima); ángulo de ataque
+  ±2° y ±4° del ideal; batería por celda, carga, corriente y temperatura; enlace; zonas.
+- **Botón «Aterrizando»** (en gris salvo en el planeo y los pilones): calla el aviso del suelo hasta tocar tierra.
+- **Zonas en el mapa**: área de vuelo (verde) y zona prohibida (roja), dibujadas tocando sus esquinas; aviso al
+  acercarse al borde y al salir del área o entrar en la zona prohibida.
+- **Pitidos** (se activan en el menú, con botones para escucharlos; nada de voz): techo agudo bip-bip, zonas dos tonos
+  que suben, suelo grave que baja, enlace perdido ding-dong, cronómetros de 60 s y 7 min (tic en los 3 últimos
+  segundos y largo al final). Suenan una vez al entrar en ámbar y sin parar en rojo; la batería solo da un «tic»
+  corto y suave; el ángulo de ataque no pita.
+- **Indicadores sin sensor en gris** con «sin sensor» (la caja actual solo tiene GPS).
+- **Descargar los datos del vuelo (ZIP)** desde el menú: `sesion_en_vivo.csv` (se abre en Análisis → Post-vuelo),
+  `eventos.txt` y `competicion.json` (límites, altura a los 60 s, planeo, pilones, carreras de despegue, pérdidas).
+- **Ficha del avión**: campo nuevo «Ángulo de ataque ideal (°)», que usa el modo competición.
+- Prueba nueva `tests/t11.js` (modo competición con el simulador, fases, pilones, zonas, carrera frente a la verdad
+  del simulador y que quepa en 1920×1080, 1440×900 y 1366×768). `npm test` 124/124; Playwright t2, t7, t9–t11 bien.
+
 ### 2.7.0 · 30/11/2026 · los vuelos se guardan por días
 - **Una carpeta por día y, dentro, una por vuelo**: `vuelos/2026-11-28/vuelo1_12h44/`, `vuelo2_13h05/`… (hora de
   Madrid del despegue; «h» porque Windows no admite «:»; los números no se reutilizan al borrar un vuelo). Al día

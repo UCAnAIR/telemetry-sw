@@ -44,6 +44,7 @@ export function validarAvion(a) {
     cuerda_m: numero(a.cuerda_m, 'La cuerda', 0.01, 2),
     perfil: texto(a.perfil, 80), motor: texto(a.motor, 120), helice: texto(a.helice, 80), bateria: texto(a.bateria, 120),
     cg: texto(a.cg, 120), notas: texto(a.notas, 2000),
+    alfa_ideal_deg: numero(a.alfa_ideal_deg, 'El ángulo de ataque ideal', -10, 25), // para el modo competición
     // Motor y batería de la biblioteca (si se eligen) y el avión del que se duplicó
     motorId: idOpcional(a.motorId, 'motorId'), bateriaId: idOpcional(a.bateriaId, 'bateriaId'), basadoEn: idOpcional(a.basadoEn, 'basadoEn'),
     helice_diametro_in: numero(a.helice_diametro_in, 'El diámetro de la hélice', 2, 40), helice_paso_in: numero(a.helice_paso_in, 'El paso de la hélice', 1, 30),

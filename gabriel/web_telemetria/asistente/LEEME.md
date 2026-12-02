@@ -402,3 +402,28 @@ Las del mapa y los adjuntos:
 # Tamaño máximo de cada adjunto del contexto de un vuelo, en MB
 #ADJUNTO_MAX_MB=50
 ```
+
+## Modo competición (v2.8)
+
+Menú ☰ → **Modo de la web** → **Competición**. La web pasa a una sola pantalla para quien va al lado del piloto (sin Post-vuelo, Vuelos, Aviones ni Asistente). Se vuelve con **Análisis**, que sigue exactamente igual. Cada dispositivo recuerda su modo.
+
+| Qué se ve | De dónde sale |
+|---|---|
+| Altura sobre el suelo / límite (y sobre el mar) | Sensor de altura menos la **altura 0**. Sobre el mar: + la altitud del campo (del GPS al fijar la altura 0, o escrita en el menú) |
+| Barra vertical a la derecha | De 0 al límite, con franjas verde, ámbar y roja; en el menú se cambia entre suelo y mar |
+| Variómetro | v<sub>z</sub> y cuántos segundos faltan para el límite (o para el suelo del planeo) a ese ritmo |
+| Cronómetro de 60 s | Empieza solo al despegar; objetivo 81 m (máximo de la ecuación 6: más alto puntúa menos). Predice la altura a los 60 s, los puntos y cuántos metros sobran o faltan; la barra marca «OBJETIVO 60 s» |
+| Carrera de despegue / declarada | Metros recorridos en vivo desde que el avión empieza a rodar (desde parado, > 2 m/s), integrando la velocidad GPS. Al despegar se queda con la distancia hasta el instante en que dejó el suelo: la rotación (cabeceo, con IMU) y/o el codo de la velocidad (la aceleración cae al despegar). Precisión: ±3 m con 2 paquetes por segundo, ±5–6 m con uno cada 1,1 s. Se colorea frente a la distancia declarada en el menú (20/40/60 m). También sale en modo Análisis → En vivo («Carrera de despegue») y en los eventos |
+| Fase / PLANEO | El planeo que puntúa es el **primer** corte de motor (< 1 A) **después de los 60 s** del ascenso; acaba al pasar otra vez de 1 A, a los 7 min o al aterrizar (§8.6 y §9.5.2). Cronómetro de 7 min y metros planeados. Los demás cortes salen como «Motor parado» y no puntúan |
+| Botones de fase (arriba) | **1 · Despegue y planeo** (pulsado al empezar) → **Pitstop** (cronómetro de 2 min) → **2 · Despegue y pilones**, en ese orden. Los pulsa el ayudante: la web no adivina la fase por los aterrizajes. En la fase 1 se puede repetir la carrera de despegue (el cronómetro de 60 s vuelve a empezar); volver a la 1 desde otra fase empieza una ronda nueva |
+| Pilones y botón «Aterrizando» | Tras el pitstop, el segundo despegue; los pilones empiezan en el primer tramo con viento en cola (rumbo opuesto al del despegue, ±45°) o, como mucho, a los 60 s (§8.6). Muestra el tiempo desde que empiezan (el oficial lo cronometran los jueces). El suelo de 10 m avisa en el planeo que puntúa y en los pilones; el botón «Aterrizando» (en gris salvo en esas dos fases) lo calla hasta tocar tierra |
+| Zonas en el mapa | Área de vuelo (verde) y zona prohibida (roja), dibujadas tocando sus esquinas en el mapa (menú ☰). Aviso al acercarse al borde (ámbar a 30 m, rojo a 10 m) y si se sale del área o se entra en la zona prohibida |
+| Velocidades, ángulo de ataque / ideal, actitud, aceleración | Las mismas de En vivo. El ideal sale de la ficha del avión (campo nuevo «Ángulo de ataque ideal») o del menú |
+| Batería | Tensión, corriente, potencia, consumido, temperatura y % (capacidad y celdas de la ficha) |
+| Hacia el despegue, mapa y enlace | Flecha respecto al morro, distancia, paquetes perdidos (últimos 20 s y total), ritmo, RSSI, SNR y GPS |
+
+Colores: verde → ámbar → rojo con degradado. Por defecto la altura pasa a ámbar a 20 m del límite y a rojo a 10 m; en el planeo y en los pilones, el suelo de 10 m avisa a 15 m (ámbar) y 5 m (rojo) por encima. Todo se cambia en el menú. Lo que no tiene sensor sale en gris con «sin sensor».
+
+**Pitidos** (se activan en el menú, con botones para escucharlos): techo agudo bip-bip, zonas dos tonos que suben, suelo del planeo grave que baja, enlace perdido ding-dong, cronómetros (60 s del ascenso y 7 min del planeo) tic en los 3 últimos segundos y largo al final. Suenan una vez al entrar en ámbar y sin parar en rojo; si hay varios en rojo, manda la altura. La batería solo da un «tic» corto y suave al pasar a ámbar y otro al pasar a rojo (nunca se repite ni suena encima de otro aviso). El ángulo de ataque no pita: solo cambia de color.
+
+**Descargar los datos del vuelo (ZIP)**: `sesion_en_vivo.csv` (se abre en Análisis → Post-vuelo), `eventos.txt` y `competicion.json` (límites, altura a los 60 s, planeos, pérdidas). El `.tlm` de cada vuelo lo sigue guardando el portátil solo.
