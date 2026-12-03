@@ -104,7 +104,7 @@ const esperar = async (pg, fn, arg, ms = 15000) => { try { await pg.waitForFunct
     // descarga
     const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#cp-dl')]);
     const f = path.join(OUT, dl.suggestedFilename()); await dl.saveAs(f); const buf = fs.readFileSync(f);
-    ok(/^competicion_\d{4}-\d\d-\d\d_\d\dh\d\d\.zip$/.test(dl.suggestedFilename()) && buf.includes('sesion_en_vivo.csv') && buf.includes('competicion.json') && buf.includes('"altura_60s_m"'), 'ZIP descargado: ' + dl.suggestedFilename());
+    ok(/^competicion_xtrachallenge_\d{4}-\d\d-\d\d_\d\dh\d\d\.zip$/.test(dl.suggestedFilename()) && buf.includes('sesion_en_vivo.csv') && buf.includes('competicion.json') && buf.includes('"altura_60s_m"'), 'ZIP descargado: ' + dl.suggestedFilename());
     await pg.click('#menu-x'); await pg.waitForTimeout(600);
     ok(await pg.$eval('#cp-barra svg', s => /sobre el mar/.test(s.textContent)), 'barra en altura sobre el mar');
     await pg.screenshot({ path: shot('c5_mar.png') });

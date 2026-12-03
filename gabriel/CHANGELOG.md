@@ -8,6 +8,30 @@ Todo esto se ha hecho en noviembre de 2026. Las fechas exactas solo constan desd
 
 ## Web y programa del portátil (`web_telemetria/`)
 
+### 2.9.0 · 03/12/2026 · modo competición AeroCup 2027 (prototipo)
+- **Tres modos en el menú ☰ → «Modo de la web»**: Análisis, **XtraChallenge** y **AeroCup**. Cada competición guarda su
+  configuración por separado; la cabecera dice «COMPETICIÓN · XTRACHALLENGE» o «COMPETICIÓN · AEROCUP».
+- **AeroCup (clase manual)**, con lo básico del reglamento (AeroCup 2027 Regulations v1.0, comprobado con el original
+  en inglés). Usa la misma pantalla que XtraChallenge y cambia lo que pide su reglamento:
+  - **Botones de las tres pruebas dinámicas** (§5.2), en este orden: Prueba de despegue, Prestaciones en vuelo y
+    Lanzamiento de agua.
+  - **Altura entre 30 y 120 m sobre el terreno** (§5.2.1): el suelo de 30 m avisa desde que el avión lo alcanza por
+    primera vez tras despegar (la subida inicial no cuenta); «Aterrizando» lo calla en la aproximación.
+  - **Prueba de despegue**: altura máxima del intento frente a 30 m e «Intento N VÁLIDO» al llegar (§5.2.3);
+    **carrera frente a 60 m** con la penalización de la tabla 5.3 (−10, −25, −100, −125).
+  - **Prestaciones en vuelo**: botón «Bandera» (la primera empieza el tiempo, una por cada paso que cante el staff),
+    tramos k/20, tiempo, **energía del circuito en Wh** y previsión al ritmo actual; «Deshacer» (§5.2.4, ec. 5.2).
+  - **Energía de la batería en Wh** (∫V·I dt), potencia y Wh/km, en el sitio del ángulo de ataque. Hace falta un
+    sensor de corriente que aguante la del motor.
+  - **Lanzamiento de agua**: cuenta atrás de 20 min, vuelos, sueltas en la piscina (a mano) y flecha hacia la
+    **piscina**, que se marca en el mapa desde el menú (§5.2.6).
+- **Viento estimado con el límite de cada reglamento**: AeroCup 8 m/s de media (rachas 12, §5.2.1) y XtraChallenge
+  6 m/s (§8.7), en el recuadro de la velocidad respecto al aire.
+- El ZIP de datos se llama `competicion_aerocup_…` o `competicion_xtrachallenge_…`; el de AeroCup lleva despegues,
+  circuitos, lanzamiento de agua y energía.
+- Prueba nueva `tests/t12.js` (AeroCup: pruebas, suelo de 30 m, energía 12 V × 10 A × 6 min = 12,000 Wh, piscina,
+  que quepa en pantalla y vuelta a XtraChallenge). `npm test` 124/124; Playwright t7, t10, t11 y t12 bien.
+
 ### 2.8.0 · 02/12/2026 · modo competición (XtraChallenge 2027)
 - **Interruptor de modo** en el menú ☰ → «Modo de la web»: **Análisis** (todo como antes, sin cambios) o **Competición**.
   Cada dispositivo recuerda su modo. La cabecera muestra «COMPETICIÓN» cuando está activo.

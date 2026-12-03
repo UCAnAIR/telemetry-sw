@@ -427,3 +427,19 @@ Colores: verde → ámbar → rojo con degradado. Por defecto la altura pasa a �
 **Pitidos** (se activan en el menú, con botones para escucharlos): techo agudo bip-bip, zonas dos tonos que suben, suelo del planeo grave que baja, enlace perdido ding-dong, cronómetros (60 s del ascenso y 7 min del planeo) tic en los 3 últimos segundos y largo al final. Suenan una vez al entrar en ámbar y sin parar en rojo; si hay varios en rojo, manda la altura. La batería solo da un «tic» corto y suave al pasar a ámbar y otro al pasar a rojo (nunca se repite ni suena encima de otro aviso). El ángulo de ataque no pita: solo cambia de color.
 
 **Descargar los datos del vuelo (ZIP)**: `sesion_en_vivo.csv` (se abre en Análisis → Post-vuelo), `eventos.txt` y `competicion.json` (límites, altura a los 60 s, planeos, pérdidas). El `.tlm` de cada vuelo lo sigue guardando el portátil solo.
+
+## Modo competición AeroCup 2027 (clase manual) · prototipo
+
+Menú ☰ → **Modo de la web** → **AeroCup**. Usa la misma pantalla que XtraChallenge, pero con lo que pide el reglamento de AeroCup (la configuración de cada competición se guarda por separado). Arriba, los botones de las tres pruebas dinámicas (§5.2): **Prueba de despegue**, **Prestaciones en vuelo** y **Lanzamiento de agua**.
+
+| Qué se ve | Regla de AeroCup |
+|---|---|
+| Altura con techo de **120 m** y suelo de **30 m** (barra y avisos) | §5.2.1: entre 30 y 120 m sobre el terreno. El suelo avisa desde que el avión llega a 30 m tras despegar; el botón «Aterrizando» lo calla en la aproximación |
+| Prueba de despegue: altura máxima del intento frente a 30 m y «VÁLIDO» | §5.2.3: el vuelo vale si llega a 30 m. 2 turnos de 2 intentos |
+| Carrera de despegue frente a **60 m**, con la penalización de la tabla 5.3 (−10, −25, −100, −125) | §5.2.3 |
+| Prestaciones en vuelo: botón «Bandera» (la 1.ª empieza el tiempo), tramos k/20, tiempo, **energía del circuito en Wh** y previsión al ritmo actual | §5.2.4: S_MFP = 50·(t_min/t)² + 50·(E_min/E)² + 25 |
+| Energía de la batería en Wh (= ∫V·I dt), potencia y Wh/km | Puntúa en la prueba de vuelo; necesita el sensor de corriente |
+| Lanzamiento de agua: cuenta atrás de **20 min**, vuelos, sueltas en la piscina (a mano) y flecha hacia la **piscina** (se marca en el mapa desde el menú) | §5.2.6 |
+| Viento estimado con su límite de **8 m/s** de media (rachas 12) | §5.2.1 (en XtraChallenge, 6 m/s, §8.7) |
+
+El ZIP de «Descargar los datos del vuelo» se llama `competicion_aerocup_…` y su `competicion.json` lleva los despegues, los circuitos, el lanzamiento de agua y la energía.
